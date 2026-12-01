@@ -1269,6 +1269,26 @@ html[data-ml-theme="warm"] {
     50% { opacity: 0.6; }
 }
 
+/* 角标动效：8 秒一个周期，前 ~1.1 秒上下弹跳晃动一次，其余时间静止 */
+@keyframes mlBadgeBounce {
+    0%    { transform: translateY(0) rotate(0deg) scale(1); }
+    2%    { transform: translateY(0) rotate(0deg) scale(1); }
+    4%    { transform: translateY(-40%) rotate(-14deg) scale(1.14); }
+    6.5%  { transform: translateY(12%) rotate(10deg) scale(0.92); }
+    9%    { transform: translateY(-20%) rotate(-8deg) scale(1.07); }
+    11.5% { transform: translateY(5%) rotate(4deg) scale(0.97); }
+    14%   { transform: translateY(0) rotate(0deg) scale(1); }
+    100%  { transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+/* 角标弹跳时向外扩散的光圈 */
+@keyframes mlBadgeRipple {
+    0%, 2% { opacity: 0; transform: scale(1); }
+    4%     { opacity: 0.5; transform: scale(1); }
+    11%    { opacity: 0; transform: scale(2.2); }
+    100%   { opacity: 0; transform: scale(2.2); }
+}
+
 /* ---------- 空状态 ---------- */
 .ml-empty-state {
     display: flex;
@@ -1791,6 +1811,29 @@ html[data-ml-theme="warm"] {
     pointer-events: none;
     box-shadow: 0 0 0 2px var(--ml-bg-secondary);
     z-index: 1;
+    /* 每 8 秒上下弹跳晃动一次，提醒玩家这里有更新/新 Mod */
+    animation: mlBadgeBounce 8s ease-in-out infinite;
+    will-change: transform;
+}
+
+/* 弹跳时向外扩散的光圈，强化"有更新"的视觉提示 */
+.ml-settings-update-badge::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--ml-u, 1px));
+    border-radius: inherit;
+    border: 2px solid var(--ml-success);
+    opacity: 0;
+    pointer-events: none;
+    animation: mlBadgeRipple 8s ease-out infinite;
+}
+
+/* 系统开启"减少动态效果"时不播放弹跳 */
+@media (prefers-reduced-motion: reduce) {
+    .ml-settings-update-badge,
+    .ml-settings-update-badge::after {
+        animation: none;
+    }
 }
 
 .ml-settings-conflict-badge {
