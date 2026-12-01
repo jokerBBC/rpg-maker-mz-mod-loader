@@ -1,5 +1,20 @@
 /* ===== ModLoader V4.x DOM UI 样式系统 ===== */
 
+/* ---------- UI 尺寸单位 ----------
+ * 管理器按桌面软件方式工作：窗口变大只显示更多内容，不放大字号/控件。
+ * 所有可随字体档位缩放的尺寸统一写成：
+ *   calc(设计值 * var(--ml-u, 1px))
+ * --ml-u 由 ModLoader.js 写入：字体档位系数（s 0.846 / m 1 / l 1.154 / xl 1.308）
+ * 小弹窗根节点把 --ml-u 覆盖为 --ml-u-popup（当前与主界面一致）
+ * 标题画面按钮另用 --ml-u-window = 游戏画布实际缩放，位置由 JS 对齐到 canvas
+ * 边框宽度 / 阴影 / 关键帧位移不参与缩放。
+ */
+:root {
+    --ml-u: 1px;
+    --ml-u-popup: 1px;
+    --ml-u-window: 1px;
+}
+
 /* ---------- CSS 变量（暗黑主题） ---------- */
 html[data-ml-theme="dark"] {
     --ml-bg-overlay: rgba(8, 8, 18, 0.88);
@@ -22,9 +37,9 @@ html[data-ml-theme="dark"] {
     --ml-danger-bg: rgba(239, 83, 80, 0.15);
     --ml-warning: #ffa726;
     --ml-warning-bg: rgba(255, 167, 38, 0.15);
-    --ml-radius-sm: 6px;
-    --ml-radius: 10px;
-    --ml-radius-lg: 14px;
+    --ml-radius-sm: calc(6 * var(--ml-u, 1px));
+    --ml-radius: calc(10 * var(--ml-u, 1px));
+    --ml-radius-lg: calc(14 * var(--ml-u, 1px));
     --ml-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
     --ml-shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
     --ml-transition: 0.2s ease;
@@ -59,9 +74,9 @@ html[data-ml-theme="warm"] {
     --ml-danger-bg:     rgba(192, 57, 43, 0.15);
     --ml-warning:       #e0982a;
     --ml-warning-bg:    rgba(224, 152, 42, 0.15);
-    --ml-radius-sm:     6px;
-    --ml-radius:        10px;
-    --ml-radius-lg:     14px;
+    --ml-radius-sm:     calc(6 * var(--ml-u, 1px));
+    --ml-radius:        calc(10 * var(--ml-u, 1px));
+    --ml-radius-lg:     calc(14 * var(--ml-u, 1px));
     --ml-shadow:        0 8px 32px rgba(0, 0, 0, 0.4);
     --ml-shadow-lg:     0 20px 60px rgba(0, 0, 0, 0.6);
     --ml-transition:    0.2s ease;
@@ -92,15 +107,20 @@ html[data-ml-theme="warm"] {
     user-select: none;
 }
 
-/* 管理器缩放层（transform；勿用 zoom） */
+/* 主界面铺满后，全屏模糊没有视觉收益，4K 下还会拖慢窗口缩放 */
+.ml-overlay:not(.ml-install-overlay) {
+    background: var(--ml-bg-primary);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* 管理器布局层（全屏；不再做 transform 缩放） */
 .ml-scale-root {
-    width: 88%;
-    max-width: 1060px;
-    height: 82%;
-    max-height: 720px;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
     flex-shrink: 0;
-    transform: scale(var(--ml-ui-zoom, 1));
-    transform-origin: center center;
 }
 
 .ml-scale-root-install {
@@ -120,8 +140,8 @@ html[data-ml-theme="warm"] {
     display: flex;
     flex-direction: column;
     background: var(--ml-bg-primary);
-    border-radius: var(--ml-radius-lg);
-    border: 1px solid var(--ml-border-light);
+    border-radius: 0;
+    border: 0;
     box-shadow: var(--ml-shadow-lg);
     overflow: hidden;
     animation: mlSlideUp 0.3s ease;
@@ -129,7 +149,7 @@ html[data-ml-theme="warm"] {
 
 /* ---------- 头部 ---------- */
 .ml-header {
-    padding: 18px 24px;
+    padding: calc(18 * var(--ml-u, 1px)) calc(24 * var(--ml-u, 1px));
     background: var(--ml-bg-secondary);
     border-bottom: 1px solid var(--ml-border);
     display: flex;
@@ -140,27 +160,27 @@ html[data-ml-theme="warm"] {
 
 .ml-header h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: calc(20 * var(--ml-u, 1px));
     font-weight: 600;
     color: var(--ml-text-primary);
-    letter-spacing: 1px;
+    letter-spacing: calc(1 * var(--ml-u, 1px));
 }
 
 .ml-header-info {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 13px;
+    gap: calc(8 * var(--ml-u, 1px));
+    font-size: calc(13 * var(--ml-u, 1px));
     color: var(--ml-text-secondary);
 }
 
 .ml-badge {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-size: 12px;
+    gap: calc(4 * var(--ml-u, 1px));
+    padding: calc(3 * var(--ml-u, 1px)) calc(10 * var(--ml-u, 1px));
+    border-radius: calc(12 * var(--ml-u, 1px));
+    font-size: calc(12 * var(--ml-u, 1px));
     font-weight: 500;
 }
 
@@ -180,8 +200,8 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-badge-sm {
-    font-size: 10px;
-    margin-left: 4px;
+    font-size: calc(10 * var(--ml-u, 1px));
+    margin-left: calc(4 * var(--ml-u, 1px));
 }
 
 /* ---------- 内容区域 ---------- */
@@ -194,8 +214,8 @@ html[data-ml-theme="warm"] {
 
 /* ---------- 模组列表面板 ---------- */
 .ml-list-panel {
-    width: 42%;
-    min-width: 280px;
+    width: clamp(calc(300 * var(--ml-u, 1px)), 38%, calc(560 * var(--ml-u, 1px)));
+    min-width: calc(280 * var(--ml-u, 1px));
     border-right: 1px solid var(--ml-border);
     display: flex;
     flex-direction: column;
@@ -203,11 +223,11 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-list-header {
-    padding: 12px 16px;
-    font-size: 12px;
+    padding: calc(12 * var(--ml-u, 1px)) calc(16 * var(--ml-u, 1px));
+    font-size: calc(12 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: calc(1 * var(--ml-u, 1px));
     border-bottom: 1px solid var(--ml-border);
     flex-shrink: 0;
     display: flex;
@@ -216,7 +236,7 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-list-header span:nth-child(2) {
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     font-weight: 600;
     color: var(--ml-text-primary);
     flex: 1;
@@ -235,12 +255,12 @@ html[data-ml-theme="warm"] {
 .ml-mod-item {
     display: flex;
     align-items: center;
-    padding: 10px 16px;
+    padding: calc(10 * var(--ml-u, 1px)) calc(16 * var(--ml-u, 1px));
     cursor: pointer;
     transition: background var(--ml-transition), border-color var(--ml-transition);
     border-left: 3px solid transparent;
     border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-    gap: 10px;
+    gap: calc(10 * var(--ml-u, 1px));
 }
 
 .ml-mod-item:hover {
@@ -256,14 +276,14 @@ html[data-ml-theme="warm"] {
 .ml-name-conflict {
     color: #e74c3c;
     font-size: 0.82em;
-    margin-left: 6px;
+    margin-left: calc(6 * var(--ml-u, 1px));
     white-space: normal;
 }
 
 .ml-name-conflict-status {
     font-weight: 700;
     font-size: 0.82em;
-    margin-left: 4px;
+    margin-left: calc(4 * var(--ml-u, 1px));
 }
 
 .ml-name-conflict-status-off {
@@ -291,7 +311,7 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-conflict-reason {
-    margin-top: 4px;
+    margin-top: calc(4 * var(--ml-u, 1px));
     font-size: 0.9em;
     opacity: 0.95;
 }
@@ -299,9 +319,9 @@ html[data-ml-theme="warm"] {
 /* ---------- Toggle 开关 ---------- */
 .ml-toggle {
     position: relative;
-    width: 40px;
-    height: 22px;
-    border-radius: 11px;
+    width: calc(40 * var(--ml-u, 1px));
+    height: calc(22 * var(--ml-u, 1px));
+    border-radius: calc(11 * var(--ml-u, 1px));
     background: var(--ml-danger-bg);
     cursor: pointer;
     transition: background 0.3s ease;
@@ -314,18 +334,18 @@ html[data-ml-theme="warm"] {
 
 .ml-toggle-thumb {
     position: absolute;
-    width: 18px;
-    height: 18px;
+    width: calc(18 * var(--ml-u, 1px));
+    height: calc(18 * var(--ml-u, 1px));
     border-radius: 50%;
     background: var(--ml-text-primary);
-    top: 2px;
-    left: 2px;
+    top: calc(2 * var(--ml-u, 1px));
+    left: calc(2 * var(--ml-u, 1px));
     transition: transform 0.3s ease;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .ml-toggle.on .ml-toggle-thumb {
-    transform: translateX(18px);
+    transform: translateX(calc(18 * var(--ml-u, 1px)));
 }
 
 /* ---------- 依赖检测警告（固定红/黄/绿，不随主题变） ---------- */
@@ -346,22 +366,22 @@ html[data-ml-theme="warm"] {
 .ml-dep-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: calc(4 * var(--ml-u, 1px));
     line-height: 1.6;
 }
 
 .ml-dep-item {
     display: flex;
     align-items: baseline;
-    gap: 4px;
-    padding: 2px 0;
+    gap: calc(4 * var(--ml-u, 1px));
+    padding: calc(2 * var(--ml-u, 1px)) 0;
     flex-wrap: wrap;
 }
 
 .ml-dep-reason {
-    font-size: 12px;
+    font-size: calc(12 * var(--ml-u, 1px));
     opacity: 0.85;
-    margin-left: 4px;
+    margin-left: calc(4 * var(--ml-u, 1px));
     font-weight: 400;
 }
 
@@ -369,8 +389,8 @@ html[data-ml-theme="warm"] {
 .ml-dep-text-base-missing {
     color: #ef4444;
     font-weight: 600;
-    padding: 1px 4px;
-    border-radius: 3px;
+    padding: calc(1 * var(--ml-u, 1px)) calc(4 * var(--ml-u, 1px));
+    border-radius: calc(3 * var(--ml-u, 1px));
     background: rgba(239, 68, 68, 0.1);
 }
 
@@ -378,21 +398,21 @@ html[data-ml-theme="warm"] {
 .ml-dep-text-order-missing {
     color: #f59e0b;
     font-weight: 600;
-    padding: 1px 4px;
-    border-radius: 3px;
+    padding: calc(1 * var(--ml-u, 1px)) calc(4 * var(--ml-u, 1px));
+    border-radius: calc(3 * var(--ml-u, 1px));
     background: rgba(245, 158, 11, 0.1);
 }
 
 /* 列表行 - 前置失效文字提示（与同名冲突文字同风格：简单色字，自动换行，无底色） */
 .ml-dep-hint-base {
-    margin-left: 6px;
+    margin-left: calc(6 * var(--ml-u, 1px));
     font-size: 0.82em;
     color: #ef4444;
     white-space: normal;
 }
 
 .ml-dep-hint-order {
-    margin-left: 6px;
+    margin-left: calc(6 * var(--ml-u, 1px));
     font-size: 0.82em;
     color: #f59e0b;
     white-space: normal;
@@ -401,8 +421,8 @@ html[data-ml-theme="warm"] {
 /* 详情面板 - 依赖通过文本绿色 */
 .ml-dep-text-pass {
     color: #22c55e;
-    padding: 1px 4px;
-    border-radius: 3px;
+    padding: calc(1 * var(--ml-u, 1px)) calc(4 * var(--ml-u, 1px));
+    border-radius: calc(3 * var(--ml-u, 1px));
     background: rgba(34, 197, 94, 0.1);
 }
 
@@ -421,7 +441,7 @@ html[data-ml-theme="warm"] {
 /* ---------- 模组名称 ---------- */
 .ml-mod-name {
     flex: 1;
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     color: var(--ml-text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -436,13 +456,13 @@ html[data-ml-theme="warm"] {
 
 /* ---------- 齿轮图标 ---------- */
 .ml-gear {
-    font-size: 20px;
+    font-size: calc(20 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
     cursor: pointer;
     transition: color var(--ml-transition), transform var(--ml-transition);
     flex-shrink: 0;
-    padding: 2px 4px;
-    border-radius: 4px;
+    padding: calc(2 * var(--ml-u, 1px)) calc(4 * var(--ml-u, 1px));
+    border-radius: calc(4 * var(--ml-u, 1px));
 }
 
 .ml-gear:hover {
@@ -452,25 +472,25 @@ html[data-ml-theme="warm"] {
 
 /* ========== 序号显示 ========== */
 .ml-order-text {
-    width: 40px;
-    height: 28px;
+    width: calc(40 * var(--ml-u, 1px));
+    height: calc(28 * var(--ml-u, 1px));
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--ml-text-secondary);
-    font-size: 13px;
+    font-size: calc(13 * var(--ml-u, 1px));
     font-weight: 500;
     flex-shrink: 0;
 }
 
 .ml-order-input {
-    width: 40px;
-    height: 28px;
+    width: calc(40 * var(--ml-u, 1px));
+    height: calc(28 * var(--ml-u, 1px));
     border: 1px solid var(--ml-border-light);
-    border-radius: 4px;
+    border-radius: calc(4 * var(--ml-u, 1px));
     background: var(--ml-bg-tertiary);
     color: var(--ml-text-primary);
-    font-size: 13px;
+    font-size: calc(13 * var(--ml-u, 1px));
     text-align: center;
     flex-shrink: 0;
     outline: none;
@@ -545,8 +565,8 @@ html[data-ml-theme="warm"] {
 .ml-unsaved-indicator {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 12px;
+    gap: calc(6 * var(--ml-u, 1px));
+    font-size: calc(12 * var(--ml-u, 1px));
     color: var(--ml-warning);
 }
 
@@ -558,7 +578,7 @@ html[data-ml-theme="warm"] {
 .ml-detail-panel {
     flex: 1;
     overflow-y: auto;
-    padding: 24px;
+    padding: calc(24 * var(--ml-u, 1px));
     background: var(--ml-bg-primary);
 }
 
@@ -568,20 +588,20 @@ html[data-ml-theme="warm"] {
     justify-content: center;
     height: 100%;
     color: var(--ml-text-muted);
-    font-size: 15px;
+    font-size: calc(15 * var(--ml-u, 1px));
 }
 
 .ml-detail-section {
-    margin-bottom: 20px;
+    margin-bottom: calc(20 * var(--ml-u, 1px));
 }
 
 /* 预览图右浮动，名字/来源等可紧挨排布，避免与预览同高留下大块空白 */
 .ml-workshop-preview {
     float: right;
     width: 33.333%;
-    max-width: 160px;
+    max-width: calc(160 * var(--ml-u, 1px));
     aspect-ratio: 1 / 1;
-    margin: 0 0 16px 16px;
+    margin: 0 0 calc(16 * var(--ml-u, 1px)) calc(16 * var(--ml-u, 1px));
     background: var(--ml-bg-secondary);
     border: 1px solid var(--ml-border);
     border-radius: var(--ml-radius-sm);
@@ -614,23 +634,23 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-workshop-preview-empty {
-    font-size: 11px;
+    font-size: calc(11 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
     text-align: center;
-    padding: 8px;
+    padding: calc(8 * var(--ml-u, 1px));
     line-height: 1.4;
 }
 
 .ml-detail-label {
-    font-size: 11px;
+    font-size: calc(11 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
     text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 6px;
+    letter-spacing: calc(1 * var(--ml-u, 1px));
+    margin-bottom: calc(6 * var(--ml-u, 1px));
 }
 
 .ml-detail-value {
-    font-size: 15px;
+    font-size: calc(15 * var(--ml-u, 1px));
     color: var(--ml-text-primary);
     line-height: 1.6;
 }
@@ -640,7 +660,7 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-detail-help {
-    font-size: 13px;
+    font-size: calc(13 * var(--ml-u, 1px));
     color: var(--ml-text-secondary);
     line-height: 1.8;
     white-space: pre-wrap;
@@ -654,22 +674,22 @@ html[data-ml-theme="warm"] {
 .ml-detail-params {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: calc(8 * var(--ml-u, 1px));
 }
 
 .ml-detail-param-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
+    gap: calc(8 * var(--ml-u, 1px));
+    padding: calc(6 * var(--ml-u, 1px)) calc(10 * var(--ml-u, 1px));
     background: var(--ml-bg-tertiary);
     border-radius: var(--ml-radius-sm);
-    font-size: 13px;
+    font-size: calc(13 * var(--ml-u, 1px));
 }
 
 .ml-detail-param-name {
     color: var(--ml-text-secondary);
-    min-width: 100px;
+    min-width: calc(100 * var(--ml-u, 1px));
 }
 
 .ml-detail-param-value {
@@ -684,13 +704,13 @@ html[data-ml-theme="warm"] {
 
 .ml-detail-param-type {
     color: var(--ml-text-muted);
-    font-size: 11px;
+    font-size: calc(11 * var(--ml-u, 1px));
     margin-left: auto;
 }
 
 /* ---------- 底部栏 ---------- */
 .ml-footer {
-    padding: 14px 24px;
+    padding: calc(14 * var(--ml-u, 1px)) calc(24 * var(--ml-u, 1px));
     background: var(--ml-bg-secondary);
     border-top: 1px solid var(--ml-border);
     display: flex;
@@ -702,8 +722,8 @@ html[data-ml-theme="warm"] {
 .ml-restart-hint {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 13px;
+    gap: calc(6 * var(--ml-u, 1px));
+    font-size: calc(13 * var(--ml-u, 1px));
     color: var(--ml-warning);
     animation: mlPulse 2s ease infinite;
 }
@@ -714,16 +734,16 @@ html[data-ml-theme="warm"] {
 
 .ml-footer-actions {
     display: flex;
-    gap: 10px;
+    gap: calc(10 * var(--ml-u, 1px));
 }
 
 /* ---------- 按钮 ---------- */
 .ml-btn {
-    padding: 8px 20px;
+    padding: calc(8 * var(--ml-u, 1px)) calc(20 * var(--ml-u, 1px));
     border-radius: var(--ml-radius-sm);
     border: 1px solid transparent;
     cursor: pointer;
-    font-size: 13px;
+    font-size: calc(13 * var(--ml-u, 1px));
     font-weight: 500;
     font-family: var(--ml-font);
     transition: all var(--ml-transition);
@@ -792,12 +812,22 @@ html[data-ml-theme="warm"] {
     user-select: none;
 }
 
+/* 小弹窗统一使用 popup 单位（独立上下限），半径 token 同步重算 */
+.ml-modal-overlay,
+.ml-install-overlay,
+.ml-store-hint-overlay {
+    --ml-u: var(--ml-u-popup, 1px);
+    --ml-radius-sm: calc(6 * var(--ml-u));
+    --ml-radius: calc(10 * var(--ml-u));
+    --ml-radius-lg: calc(14 * var(--ml-u));
+}
+
 .ml-modal {
     background: var(--ml-bg-primary);
     border-radius: var(--ml-radius-lg);
     border: 1px solid var(--ml-border-light);
     box-shadow: var(--ml-shadow-lg);
-    width: 520px;
+    width: calc(520 * var(--ml-u, 1px));
     max-width: 92vw;
     max-height: 80vh;
     display: flex;
@@ -807,7 +837,7 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-modal-header {
-    padding: 18px 24px;
+    padding: calc(18 * var(--ml-u, 1px)) calc(24 * var(--ml-u, 1px));
     background: var(--ml-bg-secondary);
     border-bottom: 1px solid var(--ml-border);
     display: flex;
@@ -818,7 +848,7 @@ html[data-ml-theme="warm"] {
 
 .ml-modal-header h3 {
     margin: 0;
-    font-size: 16px;
+    font-size: calc(16 * var(--ml-u, 1px));
     font-weight: 600;
     color: var(--ml-text-primary);
 }
@@ -827,9 +857,9 @@ html[data-ml-theme="warm"] {
     background: none;
     border: none;
     color: var(--ml-text-muted);
-    font-size: 22px;
+    font-size: calc(22 * var(--ml-u, 1px));
     cursor: pointer;
-    padding: 0 4px;
+    padding: 0 calc(4 * var(--ml-u, 1px));
     line-height: 1;
     transition: color var(--ml-transition);
 }
@@ -841,22 +871,22 @@ html[data-ml-theme="warm"] {
 .ml-modal-body {
     flex: 1;
     overflow-y: auto;
-    padding: 20px 24px;
+    padding: calc(20 * var(--ml-u, 1px)) calc(24 * var(--ml-u, 1px));
 }
 
 .ml-modal-footer {
-    padding: 14px 24px;
+    padding: calc(14 * var(--ml-u, 1px)) calc(24 * var(--ml-u, 1px));
     background: var(--ml-bg-secondary);
     border-top: 1px solid var(--ml-border);
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
+    gap: calc(10 * var(--ml-u, 1px));
     flex-shrink: 0;
 }
 
 /* ---------- 表单控件 ---------- */
 .ml-form-group {
-    margin-bottom: 18px;
+    margin-bottom: calc(18 * var(--ml-u, 1px));
 }
 
 .ml-form-group:last-child {
@@ -866,40 +896,40 @@ html[data-ml-theme="warm"] {
 .ml-form-label {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 13px;
+    gap: calc(8 * var(--ml-u, 1px));
+    margin-bottom: calc(8 * var(--ml-u, 1px));
+    font-size: calc(13 * var(--ml-u, 1px));
     color: var(--ml-text-secondary);
 }
 
 .ml-form-label-type {
-    font-size: 11px;
-    padding: 1px 6px;
-    border-radius: 4px;
+    font-size: calc(11 * var(--ml-u, 1px));
+    padding: calc(1 * var(--ml-u, 1px)) calc(6 * var(--ml-u, 1px));
+    border-radius: calc(4 * var(--ml-u, 1px));
     background: var(--ml-bg-tertiary);
     color: var(--ml-text-muted);
 }
 
 .ml-form-desc {
-    font-size: 11px;
+    font-size: calc(11 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
-    margin-top: 4px;
+    margin-top: calc(4 * var(--ml-u, 1px));
 }
 
 .ml-form-default {
-    font-size: 11px;
+    font-size: calc(11 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
-    margin-top: 2px;
+    margin-top: calc(2 * var(--ml-u, 1px));
 }
 
 .ml-form-input {
     width: 100%;
-    padding: 9px 14px;
+    padding: calc(9 * var(--ml-u, 1px)) calc(14 * var(--ml-u, 1px));
     background: var(--ml-bg-hover);
     border: 1px solid var(--ml-border-light);
     border-radius: var(--ml-radius-sm);
     color: var(--ml-text-primary);
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     font-family: var(--ml-font);
     outline: none;
     transition: border-color var(--ml-transition), box-shadow var(--ml-transition);
@@ -917,12 +947,12 @@ html[data-ml-theme="warm"] {
 
 .ml-form-select {
     width: 100%;
-    padding: 9px 14px;
+    padding: calc(9 * var(--ml-u, 1px)) calc(14 * var(--ml-u, 1px));
     background: var(--ml-bg-hover);
     border: 1px solid var(--ml-border-light);
     border-radius: var(--ml-radius-sm);
     color: var(--ml-text-primary);
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     font-family: var(--ml-font);
     outline: none;
     cursor: pointer;
@@ -932,8 +962,9 @@ html[data-ml-theme="warm"] {
     -webkit-appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239a9ab0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 12px center;
-    padding-right: 32px;
+    background-size: calc(12 * var(--ml-u, 1px)) calc(12 * var(--ml-u, 1px));
+    background-position: right calc(12 * var(--ml-u, 1px)) center;
+    padding-right: calc(32 * var(--ml-u, 1px));
 }
 
 .ml-form-select:focus {
@@ -949,11 +980,11 @@ html[data-ml-theme="warm"] {
 .ml-form-toggle-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: calc(12 * var(--ml-u, 1px));
 }
 
 .ml-form-toggle-status {
-    font-size: 13px;
+    font-size: calc(13 * var(--ml-u, 1px));
     font-weight: 500;
 }
 
@@ -969,7 +1000,7 @@ html[data-ml-theme="warm"] {
 .ml-form-number-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: calc(8 * var(--ml-u, 1px));
 }
 
 .ml-form-number-input {
@@ -977,14 +1008,14 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-form-number-btn {
-    min-width: 70px;
-    height: 32px;
-    padding: 0 10px;
+    min-width: calc(70 * var(--ml-u, 1px));
+    height: calc(32 * var(--ml-u, 1px));
+    padding: 0 calc(10 * var(--ml-u, 1px));
     border-radius: var(--ml-radius-sm);
     border: 1px solid var(--ml-border-light);
     background: var(--ml-bg-hover);
     color: var(--ml-text-secondary);
-    font-size: 12px;
+    font-size: calc(12 * var(--ml-u, 1px));
     font-weight: 500;
     cursor: pointer;
     display: flex;
@@ -1016,24 +1047,24 @@ html[data-ml-theme="warm"] {
 .ml-form-slider-row {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: calc(6 * var(--ml-u, 1px));
 }
 
 .ml-form-slider-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: calc(8 * var(--ml-u, 1px));
 }
 
 .ml-form-slider-value {
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     font-weight: 600;
     color: var(--ml-accent);
     cursor: pointer;
-    padding: 2px 8px;
-    border-radius: 4px;
-    min-width: 40px;
+    padding: calc(2 * var(--ml-u, 1px)) calc(8 * var(--ml-u, 1px));
+    border-radius: calc(4 * var(--ml-u, 1px));
+    min-width: calc(40 * var(--ml-u, 1px));
     text-align: center;
     transition: background var(--ml-transition);
 }
@@ -1044,11 +1075,11 @@ html[data-ml-theme="warm"] {
 
 .ml-form-slider-range {
     width: 100%;
-    height: 6px;
+    height: calc(6 * var(--ml-u, 1px));
     -webkit-appearance: none;
     appearance: none;
     background: var(--ml-bg-active);
-    border-radius: 3px;
+    border-radius: calc(3 * var(--ml-u, 1px));
     outline: none;
     cursor: pointer;
 }
@@ -1056,8 +1087,8 @@ html[data-ml-theme="warm"] {
 .ml-form-slider-range::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 18px;
-    height: 18px;
+    width: calc(18 * var(--ml-u, 1px));
+    height: calc(18 * var(--ml-u, 1px));
     border-radius: 50%;
     background: var(--ml-accent);
     cursor: pointer;
@@ -1071,8 +1102,8 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-form-slider-range::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
+    width: calc(18 * var(--ml-u, 1px));
+    height: calc(18 * var(--ml-u, 1px));
     border-radius: 50%;
     background: var(--ml-accent);
     cursor: pointer;
@@ -1081,13 +1112,13 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-form-slider-number-input {
-    width: 80px;
-    padding: 4px 8px;
+    width: calc(80 * var(--ml-u, 1px));
+    padding: calc(4 * var(--ml-u, 1px)) calc(8 * var(--ml-u, 1px));
     background: var(--ml-bg-hover);
     border: 1px solid var(--ml-accent);
     border-radius: var(--ml-radius-sm);
     color: var(--ml-text-primary);
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     font-weight: 600;
     text-align: center;
     outline: none;
@@ -1097,20 +1128,20 @@ html[data-ml-theme="warm"] {
 .ml-form-slider-bounds {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: calc(11 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
 }
 
 /* 长文本 textarea */
 .ml-form-textarea {
     width: 100%;
-    min-height: 100px;
-    padding: 9px 14px;
+    min-height: calc(100 * var(--ml-u, 1px));
+    padding: calc(9 * var(--ml-u, 1px)) calc(14 * var(--ml-u, 1px));
     background: var(--ml-bg-hover);
     border: 1px solid var(--ml-border-light);
     border-radius: var(--ml-radius-sm);
     color: var(--ml-text-primary);
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     font-family: var(--ml-font);
     outline: none;
     transition: border-color var(--ml-transition), box-shadow var(--ml-transition);
@@ -1127,27 +1158,35 @@ html[data-ml-theme="warm"] {
 
 /* 数据库引用下拉 */
 .ml-form-db-hint {
-    font-size: 11px;
+    font-size: calc(11 * var(--ml-u, 1px));
     color: var(--ml-danger);
-    margin-top: 4px;
+    margin-top: calc(4 * var(--ml-u, 1px));
     font-style: italic;
 }
 
 /* ---------- 标题画面按钮 ---------- */
+/* 尺寸按游戏画布缩放；位置由 JS 对齐到 canvas 左上角，避免落进黑边 */
 .ml-title-btn-wrap {
     position: fixed;
+    left: var(--ml-title-left, 20px);
+    top: var(--ml-title-top, 20px);
     z-index: 9998;
     display: none;
+    --ml-u: var(--ml-u-window, 1px);
+    --ml-radius-sm: calc(6 * var(--ml-u));
+    --ml-radius: calc(10 * var(--ml-u));
+    --ml-radius-lg: calc(14 * var(--ml-u));
 }
 
 .ml-title-btn {
     position: relative;
-    padding: 10px 18px;
+    display: block;
+    padding: calc(10 * var(--ml-u, 1px)) calc(18 * var(--ml-u, 1px));
     background: var(--ml-bg-primary);
     border: 1px solid var(--ml-border-light);
     border-radius: var(--ml-radius);
     color: var(--ml-text-primary);
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     font-family: var(--ml-font);
     cursor: pointer;
     transition: all var(--ml-transition);
@@ -1177,7 +1216,7 @@ html[data-ml-theme="warm"] {
 .ml-store-sources-scroll::-webkit-scrollbar,
 .ml-presets-list::-webkit-scrollbar,
 .ml-presets-preview-col::-webkit-scrollbar {
-    width: 6px;
+    width: calc(6 * var(--ml-u, 1px));
 }
 
 .ml-list-scroll::-webkit-scrollbar-track,
@@ -1200,7 +1239,7 @@ html[data-ml-theme="warm"] {
 .ml-presets-list::-webkit-scrollbar-thumb,
 .ml-presets-preview-col::-webkit-scrollbar-thumb {
     background: var(--ml-border-light);
-    border-radius: 3px;
+    border-radius: calc(3 * var(--ml-u, 1px));
 }
 
 .ml-list-scroll::-webkit-scrollbar-thumb:hover,
@@ -1237,7 +1276,7 @@ html[data-ml-theme="warm"] {
     align-items: center;
     justify-content: center;
     height: 100%;
-    padding: 40px;
+    padding: calc(40 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
     text-align: center;
 }
@@ -1245,8 +1284,8 @@ html[data-ml-theme="warm"] {
 .ml-drop-zone {
     border: 2px dashed var(--ml-border-light);
     border-radius: var(--ml-radius-lg);
-    padding: 30px 40px;
-    margin-top: 20px;
+    padding: calc(30 * var(--ml-u, 1px)) calc(40 * var(--ml-u, 1px));
+    margin-top: calc(20 * var(--ml-u, 1px));
     transition: all var(--ml-transition);
 }
 
@@ -1256,23 +1295,23 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-drop-zone-icon {
-    font-size: 48px;
-    margin-bottom: 10px;
+    font-size: calc(48 * var(--ml-u, 1px));
+    margin-bottom: calc(10 * var(--ml-u, 1px));
 }
 
 .ml-drop-zone-text {
-    font-size: 16px;
+    font-size: calc(16 * var(--ml-u, 1px));
     color: var(--ml-text-secondary);
 }
 
 .ml-empty-state-icon {
-    font-size: 48px;
-    margin-bottom: 16px;
+    font-size: calc(48 * var(--ml-u, 1px));
+    margin-bottom: calc(16 * var(--ml-u, 1px));
     opacity: 0.4;
 }
 
 .ml-empty-state-text {
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     line-height: 1.6;
 }
 
@@ -1283,40 +1322,40 @@ html[data-ml-theme="warm"] {
 /* ---- 外层容器加宽（当模态框包含 struct/table 时通过 JS 添加此类） ---- */
 .ml-modal.ml-modal-wide {
     width: 90vw !important;
-    max-width: 1200px !important;
+    max-width: calc(1200 * var(--ml-u, 1px)) !important;
 }
 
 /* ---- struct 折叠面板 ---- */
 .ml-struct-details {
     border: 1px solid var(--ml-border);
-    border-radius: 6px;
-    margin: 4px 0;
+    border-radius: calc(6 * var(--ml-u, 1px));
+    margin: calc(4 * var(--ml-u, 1px)) 0;
     transition: background 0.2s;
 }
 
 /* 一级折叠：带背景色和左边距 */
 .ml-struct-depth-1 {
-    padding-left: 15px;
+    padding-left: calc(15 * var(--ml-u, 1px));
     background: var(--ml-bg-tertiary);
 }
 
 /* 二级折叠：透明背景，更大左边距 */
 .ml-struct-depth-2 {
-    padding-left: 30px;
+    padding-left: calc(30 * var(--ml-u, 1px));
     background: transparent;
 }
 
 /* 三级及更深：最大 40px 左边距 */
 .ml-struct-depth-3 {
-    padding-left: 40px;
+    padding-left: calc(40 * var(--ml-u, 1px));
     background: transparent;
 }
 
 .ml-struct-summary {
     cursor: pointer;
     font-weight: 600;
-    font-size: 13px;
-    padding: 6px 10px;
+    font-size: calc(13 * var(--ml-u, 1px));
+    padding: calc(6 * var(--ml-u, 1px)) calc(10 * var(--ml-u, 1px));
     user-select: none;
     color: var(--ml-text-primary);
     outline: none;
@@ -1331,33 +1370,33 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-struct-body {
-    padding: 4px 0 8px 0;
+    padding: calc(4 * var(--ml-u, 1px)) 0 calc(8 * var(--ml-u, 1px)) 0;
 }
 
 .ml-struct-field {
-    margin: 4px 0;
+    margin: calc(4 * var(--ml-u, 1px)) 0;
 }
 
 .ml-struct-field .ml-form-label {
-    font-size: 12px;
-    margin-bottom: 2px;
+    font-size: calc(12 * var(--ml-u, 1px));
+    margin-bottom: calc(2 * var(--ml-u, 1px));
 }
 
 .ml-struct-field .ml-form-label-type {
-    font-size: 10px;
+    font-size: calc(10 * var(--ml-u, 1px));
 }
 
 .ml-struct-input {
-    max-width: 280px;
+    max-width: calc(280 * var(--ml-u, 1px));
 }
 
 .ml-struct-select {
-    max-width: 280px;
+    max-width: calc(280 * var(--ml-u, 1px));
 }
 
 /* ---- table 表格列表 ---- */
 .ml-table-container {
-    margin: 8px 0;
+    margin: calc(8 * var(--ml-u, 1px)) 0;
     width: 100%;
 }
 
@@ -1365,13 +1404,13 @@ html[data-ml-theme="warm"] {
     overflow-x: auto;
     width: 100%;
     border: 1px solid var(--ml-border);
-    border-radius: 6px;
+    border-radius: calc(6 * var(--ml-u, 1px));
 }
 
 .ml-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: calc(12 * var(--ml-u, 1px));
     table-layout: auto;
 }
 
@@ -1380,10 +1419,10 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-table th {
-    padding: 6px 8px;
+    padding: calc(6 * var(--ml-u, 1px)) calc(8 * var(--ml-u, 1px));
     text-align: left;
     font-weight: 600;
-    font-size: 11px;
+    font-size: calc(11 * var(--ml-u, 1px));
     color: var(--ml-text-primary);
     white-space: nowrap;
     border-bottom: 2px solid var(--ml-border);
@@ -1391,8 +1430,8 @@ html[data-ml-theme="warm"] {
 
 .ml-table-action-th {
     text-align: center;
-    width: 90px;
-    min-width: 90px;
+    width: calc(90 * var(--ml-u, 1px));
+    min-width: calc(90 * var(--ml-u, 1px));
 }
 
 .ml-table-row {
@@ -1405,7 +1444,7 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-table-cell {
-    padding: 4px 6px;
+    padding: calc(4 * var(--ml-u, 1px)) calc(6 * var(--ml-u, 1px));
     vertical-align: middle;
     white-space: nowrap;
 }
@@ -1417,13 +1456,13 @@ html[data-ml-theme="warm"] {
 
 /* 表格内微型输入框 */
 .ml-table-input {
-    width: 80px;
-    min-width: 60px;
-    max-width: 140px;
-    padding: 2px 4px;
-    font-size: 11px;
+    width: calc(80 * var(--ml-u, 1px));
+    min-width: calc(60 * var(--ml-u, 1px));
+    max-width: calc(140 * var(--ml-u, 1px));
+    padding: calc(2 * var(--ml-u, 1px)) calc(4 * var(--ml-u, 1px));
+    font-size: calc(11 * var(--ml-u, 1px));
     border: 1px solid var(--ml-border);
-    border-radius: 3px;
+    border-radius: calc(3 * var(--ml-u, 1px));
     background: var(--ml-bg-tertiary);
     color: var(--ml-text-primary);
 }
@@ -1434,28 +1473,28 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-table-number {
-    width: 60px;
-    min-width: 50px;
-    max-width: 90px;
+    width: calc(60 * var(--ml-u, 1px));
+    min-width: calc(50 * var(--ml-u, 1px));
+    max-width: calc(90 * var(--ml-u, 1px));
 }
 
 /* 表格内微型色块 */
 .ml-table-color {
-    width: 28px;
-    height: 22px;
+    width: calc(28 * var(--ml-u, 1px));
+    height: calc(22 * var(--ml-u, 1px));
     border: 1px solid var(--ml-border);
-    border-radius: 3px;
+    border-radius: calc(3 * var(--ml-u, 1px));
     cursor: pointer;
     padding: 0;
 }
 
 /* 表格内微型下拉框 */
 .ml-table-select {
-    max-width: 120px;
-    padding: 2px 4px;
-    font-size: 11px;
+    max-width: calc(120 * var(--ml-u, 1px));
+    padding: calc(2 * var(--ml-u, 1px)) calc(4 * var(--ml-u, 1px));
+    font-size: calc(11 * var(--ml-u, 1px));
     border: 1px solid var(--ml-border);
-    border-radius: 3px;
+    border-radius: calc(3 * var(--ml-u, 1px));
     background: var(--ml-bg-tertiary);
     color: var(--ml-text-primary);
 }
@@ -1472,8 +1511,8 @@ html[data-ml-theme="warm"] {
 .ml-form-switch {
     position: relative;
     display: inline-block;
-    width: 44px;
-    height: 24px;
+    width: calc(44 * var(--ml-u, 1px));
+    height: calc(24 * var(--ml-u, 1px));
     flex-shrink: 0;
 }
 
@@ -1492,17 +1531,17 @@ html[data-ml-theme="warm"] {
     bottom: 0;
     background: var(--ml-danger-bg);
     border: 1px solid var(--ml-border-light);
-    border-radius: 12px;
+    border-radius: calc(12 * var(--ml-u, 1px));
     transition: background var(--ml-transition), border-color var(--ml-transition);
 }
 
 .ml-form-switch-slider::before {
     content: '';
     position: absolute;
-    height: 18px;
-    width: 18px;
-    left: 2px;
-    bottom: 2px;
+    height: calc(18 * var(--ml-u, 1px));
+    width: calc(18 * var(--ml-u, 1px));
+    left: calc(2 * var(--ml-u, 1px));
+    bottom: calc(2 * var(--ml-u, 1px));
     background: var(--ml-text-primary);
     border-radius: 50%;
     transition: transform var(--ml-transition);
@@ -1515,31 +1554,31 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-form-switch input:checked + .ml-form-switch-slider::before {
-    transform: translateX(20px);
+    transform: translateX(calc(20 * var(--ml-u, 1px)));
 }
 
 /* 表格内微型拨动开关 */
 .ml-table-switch {
     position: relative;
     display: inline-block;
-    width: 32px;
-    height: 18px;
+    width: calc(32 * var(--ml-u, 1px));
+    height: calc(18 * var(--ml-u, 1px));
 }
 
 .ml-table-switch .ml-form-switch-slider {
-    width: 32px;
-    height: 18px;
+    width: calc(32 * var(--ml-u, 1px));
+    height: calc(18 * var(--ml-u, 1px));
 }
 
 .ml-table-switch .ml-form-switch-slider::before {
-    height: 14px;
-    width: 14px;
-    left: 2px;
-    bottom: 2px;
+    height: calc(14 * var(--ml-u, 1px));
+    width: calc(14 * var(--ml-u, 1px));
+    left: calc(2 * var(--ml-u, 1px));
+    bottom: calc(2 * var(--ml-u, 1px));
 }
 
 .ml-table-switch input:checked + .ml-form-switch-slider::before {
-    transform: translateX(14px);
+    transform: translateX(calc(14 * var(--ml-u, 1px)));
 }
 
 /* 表格操作按钮 */
@@ -1547,15 +1586,15 @@ html[data-ml-theme="warm"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: calc(24 * var(--ml-u, 1px));
+    height: calc(24 * var(--ml-u, 1px));
     border: 1px solid var(--ml-border);
-    border-radius: 3px;
+    border-radius: calc(3 * var(--ml-u, 1px));
     background: var(--ml-bg-tertiary);
     color: var(--ml-text-primary);
     cursor: pointer;
-    font-size: 10px;
-    margin: 0 1px;
+    font-size: calc(10 * var(--ml-u, 1px));
+    margin: 0 calc(1 * var(--ml-u, 1px));
     padding: 0;
     transition: all 0.15s;
 }
@@ -1574,10 +1613,10 @@ html[data-ml-theme="warm"] {
 
 /* 表格只读降级提示 */
 .ml-table-readonly {
-    font-size: 10px;
+    font-size: calc(10 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
     font-style: italic;
-    max-width: 100px;
+    max-width: calc(100 * var(--ml-u, 1px));
     overflow: hidden;
     text-overflow: ellipsis;
     display: inline-block;
@@ -1585,14 +1624,14 @@ html[data-ml-theme="warm"] {
 
 /* 添加行按钮区域 */
 .ml-table-add-row {
-    margin-top: 6px;
+    margin-top: calc(6 * var(--ml-u, 1px));
     display: flex;
     justify-content: flex-start;
 }
 
 .ml-table-add-btn {
-    font-size: 12px;
-    padding: 4px 12px;
+    font-size: calc(12 * var(--ml-u, 1px));
+    padding: calc(4 * var(--ml-u, 1px)) calc(12 * var(--ml-u, 1px));
 }
 
 /* ---------- 更新日志查看器 ---------- */
@@ -1602,8 +1641,8 @@ html[data-ml-theme="warm"] {
     text-decoration: underline;
     text-transform: none;
     letter-spacing: 0;
-    font-size: 11px;
-    margin-left: 2px;
+    font-size: calc(11 * var(--ml-u, 1px));
+    margin-left: calc(2 * var(--ml-u, 1px));
 }
 
 .ml-changelog-link:hover {
@@ -1611,8 +1650,8 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-detail-value .ml-changelog-link {
-    font-size: 12px;
-    margin-left: 8px;
+    font-size: calc(12 * var(--ml-u, 1px));
+    margin-left: calc(8 * var(--ml-u, 1px));
 }
 
 .ml-changelog-overlay {
@@ -1620,65 +1659,65 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-changelog-modal {
-    width: 720px;
+    width: calc(720 * var(--ml-u, 1px));
     max-width: 94vw;
     max-height: 88vh;
 }
 
 .ml-changelog-body {
-    padding: 20px 28px;
+    padding: calc(20 * var(--ml-u, 1px)) calc(28 * var(--ml-u, 1px));
     line-height: 1.7;
     color: var(--ml-text-primary);
 }
 
 .ml-changelog-body h1 {
-    font-size: 22px;
+    font-size: calc(22 * var(--ml-u, 1px));
     font-weight: 700;
     color: var(--ml-text-primary);
-    margin: 8px 0 16px 0;
-    padding-bottom: 8px;
+    margin: calc(8 * var(--ml-u, 1px)) 0 calc(16 * var(--ml-u, 1px)) 0;
+    padding-bottom: calc(8 * var(--ml-u, 1px));
     border-bottom: 2px solid var(--ml-border);
 }
 
 .ml-changelog-body h2 {
-    font-size: 18px;
+    font-size: calc(18 * var(--ml-u, 1px));
     font-weight: 700;
     color: var(--ml-accent);
-    margin: 24px 0 12px 0;
-    padding-bottom: 4px;
+    margin: calc(24 * var(--ml-u, 1px)) 0 calc(12 * var(--ml-u, 1px)) 0;
+    padding-bottom: calc(4 * var(--ml-u, 1px));
     border-bottom: 1px solid var(--ml-border-light);
 }
 
 .ml-changelog-body h3 {
-    font-size: 15px;
+    font-size: calc(15 * var(--ml-u, 1px));
     font-weight: 600;
     color: var(--ml-text-primary);
-    margin: 18px 0 8px 0;
+    margin: calc(18 * var(--ml-u, 1px)) 0 calc(8 * var(--ml-u, 1px)) 0;
 }
 
 .ml-changelog-body h4 {
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     font-weight: 600;
     color: var(--ml-text-secondary);
-    margin: 14px 0 6px 0;
+    margin: calc(14 * var(--ml-u, 1px)) 0 calc(6 * var(--ml-u, 1px)) 0;
 }
 
 .ml-changelog-body ul {
-    margin: 4px 0 12px 0;
-    padding-left: 24px;
+    margin: calc(4 * var(--ml-u, 1px)) 0 calc(12 * var(--ml-u, 1px)) 0;
+    padding-left: calc(24 * var(--ml-u, 1px));
     list-style: disc;
 }
 
 .ml-changelog-body ul li {
-    margin: 3px 0;
-    font-size: 13px;
+    margin: calc(3 * var(--ml-u, 1px)) 0;
+    font-size: calc(13 * var(--ml-u, 1px));
     color: var(--ml-text-secondary);
     line-height: 1.6;
 }
 
 .ml-changelog-body p {
-    margin: 4px 0;
-    font-size: 13px;
+    margin: calc(4 * var(--ml-u, 1px)) 0;
+    font-size: calc(13 * var(--ml-u, 1px));
     color: var(--ml-text-secondary);
     line-height: 1.6;
 }
@@ -1686,22 +1725,22 @@ html[data-ml-theme="warm"] {
 .ml-changelog-body hr {
     border: none;
     border-top: 1px solid var(--ml-border);
-    margin: 20px 0;
+    margin: calc(20 * var(--ml-u, 1px)) 0;
 }
 
 .ml-changelog-body pre.ml-changelog-fallback {
     white-space: pre-wrap;
     word-break: break-word;
-    font-size: 12px;
+    font-size: calc(12 * var(--ml-u, 1px));
     color: var(--ml-text-secondary);
 }
 
 .ml-changelog-body code {
     background: var(--ml-bg-tertiary, rgba(255,255,255,0.1));
-    padding: 2px 6px;
-    border-radius: 3px;
+    padding: calc(2 * var(--ml-u, 1px)) calc(6 * var(--ml-u, 1px));
+    border-radius: calc(3 * var(--ml-u, 1px));
     font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 12px;
+    font-size: calc(12 * var(--ml-u, 1px));
 }
 
 .ml-changelog-body strong {
@@ -1718,13 +1757,13 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-settings-gear {
-    font-size: 22px;
+    font-size: calc(22 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
     cursor: pointer;
     transition: color var(--ml-transition), transform var(--ml-transition);
     flex-shrink: 0;
-    padding: 2px 4px;
-    border-radius: 4px;
+    padding: calc(2 * var(--ml-u, 1px)) calc(4 * var(--ml-u, 1px));
+    border-radius: calc(4 * var(--ml-u, 1px));
     line-height: 1;
 }
 
@@ -1735,15 +1774,15 @@ html[data-ml-theme="warm"] {
 
 .ml-settings-update-badge {
     position: absolute;
-    top: -5px;
-    left: -10px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 8px;
+    top: calc(-5 * var(--ml-u, 1px));
+    left: calc(-10 * var(--ml-u, 1px));
+    min-width: calc(16 * var(--ml-u, 1px));
+    height: calc(16 * var(--ml-u, 1px));
+    padding: 0 calc(4 * var(--ml-u, 1px));
+    border-radius: calc(8 * var(--ml-u, 1px));
     background: var(--ml-success);
     color: #fff;
-    font-size: 10px;
+    font-size: calc(10 * var(--ml-u, 1px));
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -1756,14 +1795,14 @@ html[data-ml-theme="warm"] {
 
 .ml-settings-conflict-badge {
     position: absolute;
-    top: -4px;
-    right: -6px;
-    min-width: 14px;
-    height: 14px;
-    border-radius: 7px;
+    top: calc(-4 * var(--ml-u, 1px));
+    right: calc(-6 * var(--ml-u, 1px));
+    min-width: calc(14 * var(--ml-u, 1px));
+    height: calc(14 * var(--ml-u, 1px));
+    border-radius: calc(7 * var(--ml-u, 1px));
     background: var(--ml-danger);
     color: #fff;
-    font-size: 10px;
+    font-size: calc(10 * var(--ml-u, 1px));
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -1778,19 +1817,21 @@ html[data-ml-theme="warm"] {
     position: absolute;
     top: 100%;
     left: 0;
-    margin-top: 8px;
+    margin-top: calc(8 * var(--ml-u, 1px));
     background: var(--ml-bg-primary);
     border: 1px solid var(--ml-border-light);
     border-radius: var(--ml-radius);
     box-shadow: var(--ml-shadow-lg);
-    padding: 16px 20px;
-    min-width: 220px;
+    padding: calc(16 * var(--ml-u, 1px)) calc(20 * var(--ml-u, 1px));
+    min-width: calc(220 * var(--ml-u, 1px));
+    max-height: 70vh;
+    overflow-y: auto;
     z-index: 10003;
     animation: mlSlideDown 0.2s ease;
 }
 
 .ml-settings-item {
-    margin-bottom: 14px;
+    margin-bottom: calc(14 * var(--ml-u, 1px));
 }
 
 .ml-settings-item:last-child {
@@ -1799,11 +1840,11 @@ html[data-ml-theme="warm"] {
 
 .ml-settings-label {
     display: block;
-    font-size: 12px;
+    font-size: calc(12 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
-    margin-bottom: 6px;
+    margin-bottom: calc(6 * var(--ml-u, 1px));
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: calc(0.5 * var(--ml-u, 1px));
 }
 
 .ml-settings-select {
@@ -1813,17 +1854,17 @@ html[data-ml-theme="warm"] {
 /* 主题切换按钮组 */
 .ml-settings-theme-btns {
     display: flex;
-    gap: 6px;
+    gap: calc(6 * var(--ml-u, 1px));
 }
 
 .ml-settings-theme-btn {
     flex: 1;
-    padding: 6px 12px;
+    padding: calc(6 * var(--ml-u, 1px)) calc(12 * var(--ml-u, 1px));
     border: 1px solid var(--ml-border-light);
     border-radius: var(--ml-radius-sm);
     background: var(--ml-bg-hover);
     color: var(--ml-text-secondary);
-    font-size: 12px;
+    font-size: calc(12 * var(--ml-u, 1px));
     font-family: var(--ml-font);
     cursor: pointer;
     transition: all var(--ml-transition);
@@ -1835,13 +1876,16 @@ html[data-ml-theme="warm"] {
     color: var(--ml-text-primary);
 }
 
-.ml-settings-scale-btns {
-    flex-wrap: wrap;
+/* 字体大小四档：2×2 网格，窄卡片里不挤成一条 */
+.ml-settings-font-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(6 * var(--ml-u, 1px));
 }
-.ml-settings-scale-btns .ml-settings-theme-btn {
-    min-width: 2.5em;
-    padding-left: 8px;
-    padding-right: 8px;
+.ml-settings-font-btns .ml-settings-theme-btn {
+    min-width: 0;
+    padding-left: calc(8 * var(--ml-u, 1px));
+    padding-right: calc(8 * var(--ml-u, 1px));
 }
 .ml-settings-theme-btn.active {
     background: rgba(var(--ml-accent-rgb), 0.2);
@@ -1856,25 +1900,25 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-settings-log-sep {
-    height: 1px;
+    height: calc(1 * var(--ml-u, 1px));
     background: var(--ml-border);
-    margin: 4px 0 10px;
+    margin: calc(4 * var(--ml-u, 1px)) 0 calc(10 * var(--ml-u, 1px));
 }
 
 .ml-settings-log-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: calc(8 * var(--ml-u, 1px));
     width: 100%;
     text-align: left;
-    padding: 8px 10px;
-    margin: 0 0 6px;
+    padding: calc(8 * var(--ml-u, 1px)) calc(10 * var(--ml-u, 1px));
+    margin: 0 0 calc(6 * var(--ml-u, 1px));
     border: 1px solid var(--ml-border);
     border-radius: var(--ml-radius-sm);
     background: var(--ml-bg-hover);
     color: var(--ml-text-primary);
-    font-size: 13px;
+    font-size: calc(13 * var(--ml-u, 1px));
     font-family: var(--ml-font);
     cursor: pointer;
     transition: all var(--ml-transition);
@@ -1888,18 +1932,18 @@ html[data-ml-theme="warm"] {
 .ml-settings-log-item-badges {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: calc(4 * var(--ml-u, 1px));
     flex-shrink: 0;
 }
 
 .ml-settings-log-item-update-badge {
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 9px;
+    min-width: calc(18 * var(--ml-u, 1px));
+    height: calc(18 * var(--ml-u, 1px));
+    padding: 0 calc(5 * var(--ml-u, 1px));
+    border-radius: calc(9 * var(--ml-u, 1px));
     background: var(--ml-success);
     color: #fff;
-    font-size: 10px;
+    font-size: calc(10 * var(--ml-u, 1px));
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -1909,13 +1953,13 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-settings-log-item-conflict-badge {
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 9px;
+    min-width: calc(18 * var(--ml-u, 1px));
+    height: calc(18 * var(--ml-u, 1px));
+    padding: 0 calc(5 * var(--ml-u, 1px));
+    border-radius: calc(9 * var(--ml-u, 1px));
     background: var(--ml-danger);
     color: #fff;
-    font-size: 10px;
+    font-size: calc(10 * var(--ml-u, 1px));
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -1942,12 +1986,12 @@ html[data-ml-theme="warm"] {
     display: none;
     flex-direction: column;
     background: var(--ml-bg-primary);
-    border-radius: var(--ml-radius-lg);
+    border-radius: 0;
     overflow: hidden;
 }
 
 .ml-log-panel-header {
-    padding: 14px 16px 10px;
+    padding: calc(14 * var(--ml-u, 1px)) calc(16 * var(--ml-u, 1px)) calc(10 * var(--ml-u, 1px));
     border-bottom: 1px solid var(--ml-border);
     display: flex;
     justify-content: space-between;
@@ -1958,7 +2002,7 @@ html[data-ml-theme="warm"] {
 
 .ml-log-panel-header h3 {
     margin: 0;
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     font-weight: 600;
     color: var(--ml-text-primary);
 }
@@ -1967,10 +2011,10 @@ html[data-ml-theme="warm"] {
     background: none;
     border: none;
     color: var(--ml-text-secondary);
-    font-size: 18px;
+    font-size: calc(18 * var(--ml-u, 1px));
     cursor: pointer;
-    padding: 2px 6px;
-    border-radius: 4px;
+    padding: calc(2 * var(--ml-u, 1px)) calc(6 * var(--ml-u, 1px));
+    border-radius: calc(4 * var(--ml-u, 1px));
     line-height: 1;
 }
 
@@ -1982,7 +2026,7 @@ html[data-ml-theme="warm"] {
 .ml-log-panel-body {
     flex: 1;
     overflow-y: auto;
-    padding: 8px 0;
+    padding: calc(8 * var(--ml-u, 1px)) 0;
     min-height: 0;
 }
 
@@ -1996,10 +2040,41 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-log-panel-empty {
-    padding: 24px 16px;
+    padding: calc(24 * var(--ml-u, 1px)) calc(16 * var(--ml-u, 1px));
     text-align: center;
     color: var(--ml-text-muted);
-    font-size: 13px;
+    font-size: calc(13 * var(--ml-u, 1px));
+}
+
+/* ---------- 响应式：由 applyUiMetrics 按「设计宽度」加 body class ---------- */
+body.ml-compact .ml-header {
+    flex-wrap: wrap;
+    row-gap: calc(8 * var(--ml-u, 1px));
+}
+
+body.ml-compact .ml-header-author {
+    display: none;
+}
+
+body.ml-compact .ml-header-info {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: calc(6 * var(--ml-u, 1px));
+}
+
+body.ml-compact .ml-list-toolbar {
+    flex-wrap: wrap;
+}
+
+body.ml-compact .ml-footer {
+    flex-wrap: wrap;
+    gap: calc(8 * var(--ml-u, 1px));
+}
+
+body.ml-wide .ml-detail-panel > * {
+    max-width: calc(1100 * var(--ml-u, 1px));
+    margin-left: auto;
+    margin-right: auto;
 }
 
 @keyframes mlSlideDown {
@@ -2015,25 +2090,25 @@ html[data-ml-theme="warm"] {
 .ml-header-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: calc(8 * var(--ml-u, 1px));
     position: relative;
 }
 
 .ml-header-meta {
-    font-size: 12px;
+    font-size: calc(12 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: calc(1 * var(--ml-u, 1px));
 }
 
 .ml-btn-header {
-    font-size: 13px;
-    padding: 4px 12px;
+    font-size: calc(13 * var(--ml-u, 1px));
+    padding: calc(4 * var(--ml-u, 1px)) calc(12 * var(--ml-u, 1px));
 }
 
 .ml-btn-sm {
-    font-size: 12px;
-    padding: 2px 10px;
+    font-size: calc(12 * var(--ml-u, 1px));
+    padding: calc(2 * var(--ml-u, 1px)) calc(10 * var(--ml-u, 1px));
 }
 
 .ml-btn.ml-btn-sort-active {
@@ -2059,15 +2134,15 @@ html[data-ml-theme="warm"] {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px 12px;
+    gap: calc(8 * var(--ml-u, 1px));
+    padding: calc(8 * var(--ml-u, 1px)) calc(12 * var(--ml-u, 1px));
     border-bottom: 1px solid var(--ml-border);
     flex-shrink: 0;
 }
 
 .ml-filter-tabs {
     display: flex;
-    gap: 6px;
+    gap: calc(6 * var(--ml-u, 1px));
 }
 
 .ml-btn.ml-filter-btn.active {
@@ -2077,7 +2152,7 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-list-header-side {
-    font-size: 13px;
+    font-size: calc(13 * var(--ml-u, 1px));
     opacity: 0.9;
 }
 
@@ -2091,17 +2166,17 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-install-warn {
-    margin-left: 4px;
+    margin-left: calc(4 * var(--ml-u, 1px));
 }
 
 .ml-delete-btn {
-    margin-left: 8px;
+    margin-left: calc(8 * var(--ml-u, 1px));
     background: var(--ml-danger);
     color: #fff;
-    padding: 2px 8px;
-    border-radius: 4px;
+    padding: calc(2 * var(--ml-u, 1px)) calc(8 * var(--ml-u, 1px));
+    border-radius: calc(4 * var(--ml-u, 1px));
     cursor: pointer;
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     line-height: 1;
     flex-shrink: 0;
 }
@@ -2112,14 +2187,14 @@ html[data-ml-theme="warm"] {
 
 /* 详情辅助 */
 .ml-detail-hint {
-    margin-left: 6px;
-    font-size: 12px;
+    margin-left: calc(6 * var(--ml-u, 1px));
+    font-size: calc(12 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
 }
 
 .ml-detail-value-path {
     word-break: break-all;
-    font-size: 12px;
+    font-size: calc(12 * var(--ml-u, 1px));
 }
 
 .ml-icon-pass {
@@ -2133,21 +2208,21 @@ html[data-ml-theme="warm"] {
 .ml-footer-hints {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: calc(4 * var(--ml-u, 1px));
 }
 
 .ml-shortcut-hint {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 12px;
+    gap: calc(6 * var(--ml-u, 1px));
+    font-size: calc(12 * var(--ml-u, 1px));
     color: var(--ml-text-muted);
     user-select: none;
 }
 
 /* 确认对话框 */
 .ml-modal.ml-modal-confirm {
-    width: 420px;
+    width: calc(420 * var(--ml-u, 1px));
 }
 
 .ml-confirm-message {
@@ -2158,17 +2233,17 @@ html[data-ml-theme="warm"] {
 /* 颜色选择行 */
 .ml-color-row {
     display: flex;
-    gap: 8px;
+    gap: calc(8 * var(--ml-u, 1px));
     align-items: center;
 }
 
 .ml-color-row.ml-color-row-compact {
-    gap: 6px;
+    gap: calc(6 * var(--ml-u, 1px));
 }
 
 .ml-color-swatch {
-    width: 50px;
-    height: 36px;
+    width: calc(50 * var(--ml-u, 1px));
+    height: calc(36 * var(--ml-u, 1px));
     border: none;
     cursor: pointer;
     padding: 0;
@@ -2177,8 +2252,8 @@ html[data-ml-theme="warm"] {
 }
 
 .ml-color-row-compact .ml-color-swatch {
-    width: 36px;
-    height: 28px;
+    width: calc(36 * var(--ml-u, 1px));
+    height: calc(28 * var(--ml-u, 1px));
 }
 
 .ml-color-text {
@@ -2198,34 +2273,36 @@ html[data-ml-theme="warm"] {
 .ml-install-card {
     text-align: center;
     background: var(--ml-bg-primary);
-    padding: 40px;
+    padding: calc(40 * var(--ml-u, 1px));
     border-radius: var(--ml-radius-lg);
-    min-width: 450px;
+    min-width: min(calc(450 * var(--ml-u, 1px)), 92vw);
+    max-width: 92vw;
+    box-sizing: border-box;
     border: 1px solid var(--ml-border-light);
 }
 
 .ml-install-drop-zone {
-    padding: 40px 20px;
+    padding: calc(40 * var(--ml-u, 1px)) calc(20 * var(--ml-u, 1px));
     margin-top: 0;
 }
 
 .ml-install-drop-zone .ml-drop-zone-icon {
-    font-size: 64px;
-    margin-bottom: 20px;
+    font-size: calc(64 * var(--ml-u, 1px));
+    margin-bottom: calc(20 * var(--ml-u, 1px));
 }
 
 .ml-install-drop-zone .ml-drop-zone-text {
-    font-size: 20px;
+    font-size: calc(20 * var(--ml-u, 1px));
     color: var(--ml-text-primary);
-    margin-bottom: 10px;
+    margin-bottom: calc(10 * var(--ml-u, 1px));
 }
 
 .ml-install-or {
-    font-size: 14px;
+    font-size: calc(14 * var(--ml-u, 1px));
     color: var(--ml-text-secondary);
-    margin: 20px 0;
+    margin: calc(20 * var(--ml-u, 1px)) 0;
 }
 
 .ml-install-browse {
-    margin-bottom: 15px;
+    margin-bottom: calc(15 * var(--ml-u, 1px));
 }

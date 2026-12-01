@@ -122,6 +122,7 @@
     const createParamValues = require(pathMod.join(MODS_DIR, 'modloader', 'paramValues'));
     const createPackageDiscovery = require(pathMod.join(MODS_DIR, 'modloader', 'packageDiscovery'));
     const createConfigCore = require(pathMod.join(MODS_DIR, 'modloader', 'configCore'));
+    const createUiScale = require(pathMod.join(MODS_DIR, 'modloader', 'uiScale'));
     const createInstallClassifier = require(pathMod.join(MODS_DIR, 'modloader', 'installClassifier'));
     const pluginNameConflict = require(pathMod.join(MODS_DIR, 'modloader', 'pluginNameConflict'));
     const createModCatalog = require(pathMod.join(MODS_DIR, 'modloader', 'modCatalog'));
@@ -136,6 +137,7 @@
     } = packageDiscovery;
 
     const configCore = createConfigCore({ log });
+    const uiScale = createUiScale();
     const installClassifier = createInstallClassifier({ pathMod });
     const {
         normalizeDragItems,
@@ -298,8 +300,18 @@
                 raw.workshop = workshopMerge.merged;
                 fileChanged = true;
             }
-            if (raw.ml_ui_scale === undefined) {
-                raw.ml_ui_scale = defaultsEnsure.ml_ui_scale;
+            if (raw.ml_ui_font_level === undefined) {
+                raw.ml_ui_font_level = uiScale.migrateLegacyScale(raw.ml_ui_scale) || defaultsEnsure.ml_ui_font_level;
+                fileChanged = true;
+            } else {
+                const normalizedLevel = uiScale.normalizeFontLevel(raw.ml_ui_font_level, defaultsEnsure.ml_ui_font_level);
+                if (raw.ml_ui_font_level !== normalizedLevel) {
+                    raw.ml_ui_font_level = normalizedLevel;
+                    fileChanged = true;
+                }
+            }
+            if (raw.ml_ui_scale !== undefined) {
+                delete raw.ml_ui_scale;
                 fileChanged = true;
             }
             if (raw.ml_ui_font !== undefined) {
@@ -324,10 +336,13 @@
                 const raw = fs.readFileSync(MODLOADER_CONFIG_PATH, 'utf-8');
                 const parsed = JSON.parse(raw);
                 const defaults = getDefaultModLoaderConfig();
+                const fontLevel = parsed.ml_ui_font_level !== undefined
+                    ? uiScale.normalizeFontLevel(parsed.ml_ui_font_level, defaults.ml_ui_font_level)
+                    : (uiScale.migrateLegacyScale(parsed.ml_ui_scale) || defaults.ml_ui_font_level);
                 return {
                     ml_theme: parsed.ml_theme !== undefined ? parsed.ml_theme : defaults.ml_theme,
                     ml_language: parsed.ml_language !== undefined ? parsed.ml_language : defaults.ml_language,
-                    ml_ui_scale: parsed.ml_ui_scale !== undefined ? parsed.ml_ui_scale : defaults.ml_ui_scale,
+                    ml_ui_font_level: fontLevel,
                     workshop: Object.assign({}, defaults.workshop, parsed.workshop || {})
                 };
             }
@@ -344,7 +359,9 @@
             const mergedConfig = {
                 ml_theme: config.ml_theme !== undefined ? config.ml_theme : existingConfig.ml_theme,
                 ml_language: config.ml_language !== undefined ? config.ml_language : existingConfig.ml_language,
-                ml_ui_scale: config.ml_ui_scale !== undefined ? config.ml_ui_scale : existingConfig.ml_ui_scale,
+                ml_ui_font_level: config.ml_ui_font_level !== undefined
+                    ? uiScale.normalizeFontLevel(config.ml_ui_font_level, existingConfig.ml_ui_font_level)
+                    : existingConfig.ml_ui_font_level,
                 workshop: Object.assign({}, existingConfig.workshop, config.workshop || {})
             };
             fs.writeFileSync(MODLOADER_CONFIG_PATH, JSON.stringify(mergedConfig, null, 2), 'utf-8');
@@ -359,117 +376,92 @@
         return Object.assign({}, DEFAULT_WORKSHOP_CONFIG, mlConfig.workshop || {});
     }
 
-    const VALID_UI_SCALES = ['70', '85', '100', '115', '130'];
-    const LEGACY_UI_SCALE_MAP = { '90': '85', '125': '130' };
+    let _uiFontLevel = 'm';
+    let _uiResizeRaf = 0;
 
-    function normalizeUiScale(value, defaultScale) {
-        const scale = value !== undefined && value !== null ? String(value) : '';
-        if (VALID_UI_SCALES.indexOf(scale) >= 0) return scale;
-        if (LEGACY_UI_SCALE_MAP[scale]) return LEGACY_UI_SCALE_MAP[scale];
-        return defaultScale || '100';
+    /** 读取游戏画布的当前缩放（F3 拉伸关闭时为 1） */
+    function readGameScale() {
+        const g = typeof Graphics !== 'undefined' ? Graphics : null;
+        return uiScale.resolveGameScale({
+            realScale: g && typeof g._realScale === 'number' ? g._realScale : 0,
+            innerWidth: typeof window !== 'undefined' ? window.innerWidth : 1280,
+            innerHeight: typeof window !== 'undefined' ? window.innerHeight : 720,
+            boxWidth: g && g.boxWidth > 0 ? g.boxWidth : 1280,
+            boxHeight: g && g.boxHeight > 0 ? g.boxHeight : 720
+        });
     }
 
-    function computeUiZoom(scale) {
-        const n = parseInt(scale, 10);
-        return (n > 0 ? n : 100) / 100;
+    /**
+     * 写 UI 尺度：
+     *   --ml-u        主界面/子面板/小弹窗 = 字体档位系数（固定桌面尺寸，不随窗口缩放）
+     *   --ml-u-popup  小弹窗（当前与主界面一致；保留变量便于以后单独调）
+     *   --ml-u-window 标题画面按钮 = 游戏画布实际缩放
+     *
+     * 窗口变大只改变可视区域（显示更多内容），不放大字号/控件。
+     */
+    function applyUiMetrics() {
+        if (typeof document === 'undefined' || !document.documentElement) return;
+        const metrics = uiScale.computeMetrics(readGameScale(), _uiFontLevel);
+        const root = document.documentElement;
+        root.style.setProperty('--ml-u', metrics.unitPx + 'px');
+        root.style.setProperty('--ml-u-popup', metrics.popupUnitPx + 'px');
+        root.style.setProperty('--ml-u-window', metrics.windowUnitPx + 'px');
+        root.setAttribute('data-ml-font-level', metrics.level);
+        if (document.body) {
+            const designWidth = metrics.unitPx > 0
+                ? (typeof window !== 'undefined' ? window.innerWidth : 1280) / metrics.unitPx
+                : 1280;
+            document.body.classList.toggle('ml-compact', designWidth < 1040);
+            document.body.classList.toggle('ml-wide', designWidth > 1600);
+        }
+        updateTitleButtonPosition();
     }
 
     function applyUiPreferences(config) {
         const cfg = config || loadModLoaderConfig();
-        const defaults = getDefaultModLoaderConfig();
-        const scale = normalizeUiScale(cfg.ml_ui_scale, defaults.ml_ui_scale);
-        const zoom = computeUiZoom(scale);
-        applyScaleToOverlay(zoom, scale);
-        updateScaleButtons(scale);
-        return scale;
+        _uiFontLevel = uiScale.normalizeFontLevel(cfg.ml_ui_font_level);
+        applyUiMetrics();
+        updateFontButtons(_uiFontLevel);
+        return _uiFontLevel;
     }
 
-    function applyScaleToOverlay(zoom, scale) {
-        if (typeof document === 'undefined') return false;
-
-        const rootEl = document.documentElement;
-        if (rootEl) {
-            rootEl.setAttribute('data-ml-ui-scale', scale);
-            rootEl.style.setProperty('--ml-ui-zoom', String(zoom));
-        }
-
-        function ensureScaleRoot(overlayEl) {
-            if (!overlayEl) return null;
-            let target = null;
-            if (overlayEl.firstElementChild && overlayEl.firstElementChild.classList.contains('ml-scale-root')) {
-                target = overlayEl.firstElementChild;
-            } else {
-                target = overlayEl.querySelector('.ml-scale-root');
-            }
-            if (target) {
-                if (target.querySelector('.ml-container, .ml-install-card')) return target;
-                target.remove();
-                target = null;
-            }
-            const container = overlayEl.querySelector('.ml-container, .ml-install-card');
-            if (!container) return null;
-            target = document.createElement('div');
-            target.className = 'ml-scale-root';
-            if (overlayEl.classList.contains('ml-install-overlay')) {
-                target.classList.add('ml-scale-root-install');
-            } else {
-                target.id = 'ml-scale-root';
-            }
-            if (container.parentElement === overlayEl) {
-                overlayEl.insertBefore(target, container);
-            } else if (container.parentElement) {
-                container.parentElement.insertBefore(target, container);
-            } else {
-                overlayEl.appendChild(target);
-            }
-            target.appendChild(container);
-            return target;
-        }
-
-        function applyToOverlay(overlayEl) {
-            const target = ensureScaleRoot(overlayEl);
-            if (!target) return false;
-            target.style.transform = 'scale(' + zoom + ')';
-            target.style.transformOrigin = 'center center';
-            return true;
-        }
-
-        if (!_overlay) {
-            const orphan = document.getElementById('ml-overlay')
-                || document.querySelector('.ml-overlay:not(.ml-install-overlay)');
-            if (orphan) _overlay = orphan;
-        }
-
-        let applied = false;
-        if (_overlay && applyToOverlay(_overlay)) applied = true;
-        if (_installOverlay && applyToOverlay(_installOverlay)) applied = true;
-        return applied;
+    function setUiFontLevel(levelRaw) {
+        const level = uiScale.normalizeFontLevel(levelRaw, _uiFontLevel);
+        _uiFontLevel = level;
+        saveModLoaderConfig({ ml_ui_font_level: level });
+        applyUiMetrics();
+        updateFontButtons(level);
     }
 
-    function setUiScale(scaleRaw) {
-        const scale = normalizeUiScale(scaleRaw, '100');
-        saveModLoaderConfig({ ml_ui_scale: scale });
-        applyUiPreferences(loadModLoaderConfig());
-    }
-
-    function updateScaleButtons(activeScale) {
-        const scale = activeScale || normalizeUiScale(loadModLoaderConfig().ml_ui_scale, '100');
-        const map = {
-            '70': t('settings.scaleMin'),
-            '85': t('settings.scaleSm'),
-            '100': t('settings.scaleMd'),
-            '115': t('settings.scaleLg'),
-            '130': t('settings.scaleMax')
+    function updateFontButtons(activeLevel) {
+        const level = uiScale.normalizeFontLevel(activeLevel || _uiFontLevel, _uiFontLevel);
+        const labels = {
+            s: t('settings.fontSmall'),
+            m: t('settings.fontStandard'),
+            l: t('settings.fontLarge'),
+            xl: t('settings.fontXLarge')
         };
-        VALID_UI_SCALES.forEach(function (v) {
-            const btn = document.getElementById('ml-scale-btn-' + v);
+        uiScale.FONT_LEVEL_ORDER.forEach(function (v) {
+            const btn = document.getElementById('ml-font-btn-' + v);
             if (!btn) return;
-            btn.textContent = map[v] || v;
-            if (v === scale) btn.classList.add('active');
+            btn.textContent = labels[v] || v;
+            if (v === level) btn.classList.add('active');
             else btn.classList.remove('active');
         });
-        const label = document.querySelector('#ml-settings-scale-item .ml-settings-label');
-        if (label) label.textContent = t('settings.uiScale');
+        const label = document.querySelector('#ml-settings-font-item .ml-settings-label');
+        if (label) label.textContent = t('settings.fontSize');
+    }
+
+    function scheduleUiMetrics() {
+        if (typeof window === 'undefined') return;
+        if (_uiResizeRaf) return;
+        const raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); };
+        _uiResizeRaf = raf(function () {
+            _uiResizeRaf = 0;
+            applyUiMetrics();
+            // 拖拽排序缓存的是旧 rect，窗口变化后直接取消，避免错位
+            if (_sortDrag) cancelSortDrag();
+        });
     }
 
     const modCatalog = createModCatalog({
@@ -1606,7 +1598,8 @@
                 </span>
                 <h2>${t('title')}</h2>
                 <span class="ml-header-meta">
-                    ${t('author')} ${VERSION} <a class="ml-changelog-link" id="ml-changelog-link">${t('changelog')}</a>
+                    <span class="ml-header-author">${t('author')} ${VERSION}</span>
+                    <a class="ml-changelog-link" id="ml-changelog-link">${t('changelog')}</a>
                 </span>
                 <div class="ml-settings-card" id="ml-settings-card" style="display:none;">
                     <div class="ml-settings-item" id="ml-settings-lang-item">
@@ -1620,14 +1613,13 @@
                             <button class="ml-settings-theme-btn" id="ml-theme-btn-warm" data-theme="warm">${t('theme.warm')}</button>
                         </div>
                     </div>
-                    <div class="ml-settings-item" id="ml-settings-scale-item">
-                        <label class="ml-settings-label">${t('settings.uiScale')}</label>
-                        <div class="ml-settings-theme-btns ml-settings-scale-btns">
-                            <button type="button" class="ml-settings-theme-btn" id="ml-scale-btn-70" data-scale="70">${t('settings.scaleMin')}</button>
-                            <button type="button" class="ml-settings-theme-btn" id="ml-scale-btn-85" data-scale="85">${t('settings.scaleSm')}</button>
-                            <button type="button" class="ml-settings-theme-btn" id="ml-scale-btn-100" data-scale="100">${t('settings.scaleMd')}</button>
-                            <button type="button" class="ml-settings-theme-btn" id="ml-scale-btn-115" data-scale="115">${t('settings.scaleLg')}</button>
-                            <button type="button" class="ml-settings-theme-btn" id="ml-scale-btn-130" data-scale="130">${t('settings.scaleMax')}</button>
+                    <div class="ml-settings-item" id="ml-settings-font-item">
+                        <label class="ml-settings-label">${t('settings.fontSize')}</label>
+                        <div class="ml-settings-font-btns">
+                            <button type="button" class="ml-settings-theme-btn" id="ml-font-btn-s" data-font-level="s">${t('settings.fontSmall')}</button>
+                            <button type="button" class="ml-settings-theme-btn" id="ml-font-btn-m" data-font-level="m">${t('settings.fontStandard')}</button>
+                            <button type="button" class="ml-settings-theme-btn" id="ml-font-btn-l" data-font-level="l">${t('settings.fontLarge')}</button>
+                            <button type="button" class="ml-settings-theme-btn" id="ml-font-btn-xl" data-font-level="xl">${t('settings.fontXLarge')}</button>
                         </div>
                     </div>
                     <div class="ml-settings-log-entries" id="ml-settings-log-entries"></div>
@@ -1747,7 +1739,7 @@
                     settingsCard.style.display = 'block';
                     populateLanguageSelect();
                     updateThemeButtons();
-                    updateScaleButtons();
+                    updateFontButtons();
                 } else {
                     settingsCard.style.display = 'none';
                 }
@@ -1770,7 +1762,6 @@
                 setLanguage(this.value);
                 refreshAllUIText();
                 updateThemeButtons();
-                updateScaleButtons();
                 _refreshSettingsLogMenu();
                 document.getElementById('ml-settings-gear').title = t('settings');
                 if (settingsCard) settingsCard.style.display = 'none';
@@ -1795,15 +1786,15 @@
             });
         }
 
-        VALID_UI_SCALES.forEach(function (v) {
-            const btn = document.getElementById('ml-scale-btn-' + v);
+        uiScale.FONT_LEVEL_ORDER.forEach(function (v) {
+            const btn = document.getElementById('ml-font-btn-' + v);
             if (!btn) return;
             btn.addEventListener('click', function (e) {
                 e.stopPropagation();
-                setUiScale(v);
+                setUiFontLevel(v);
             });
         });
-        updateScaleButtons();
+        updateFontButtons();
         
         // 初始化按钮状态
         updateButtonStates();
@@ -2965,8 +2956,8 @@
         if (langLabel) langLabel.textContent = t('language.label');
         const themeLabel = document.querySelector('#ml-settings-theme-item .ml-settings-label');
         if (themeLabel) themeLabel.textContent = t('settings.theme');
-        const scaleLabel = document.querySelector('#ml-settings-scale-item .ml-settings-label');
-        if (scaleLabel) scaleLabel.textContent = t('settings.uiScale');
+        const fontLabel = document.querySelector('#ml-settings-font-item .ml-settings-label');
+        if (fontLabel) fontLabel.textContent = t('settings.fontSize');
     }
 
     function refreshAllUIText() {
@@ -3050,7 +3041,7 @@
         if (_titleBtn) _titleBtn.textContent = t('title');
         
         updateThemeButtons();
-        updateScaleButtons();
+        updateFontButtons();
         _refreshSettingsLogMenu();
     }
     
@@ -5185,6 +5176,7 @@
                 const isTitle = SceneManager._scene.constructor.name === 'Scene_Title';
                 _titleBtnWrap.style.display = isTitle ? 'block' : 'none';
                 if (isTitle) {
+                    updateTitleButtonPosition();
                     _refreshConflictBadge();
                 }
             } else {
@@ -5195,14 +5187,44 @@
         }
     }
 
+    /**
+     * 标题按钮对齐到「游戏画布」左上角，而不是窗口左上角。
+     * 窗口宽高比与游戏不一致时会出黑边；用 canvas.getBoundingClientRect() 拿到
+     * 画布实际位置与缩放，按钮才会像游戏原生 UI 一样贴在画布内。
+     */
+    function updateTitleButtonPosition() {
+        if (!_titleBtnWrap) return;
+
+        let left = BUTTON_X;
+        let top = BUTTON_Y;
+        try {
+            const g = typeof Graphics !== 'undefined' ? Graphics : null;
+            const canvas = (g && g._canvas)
+                || document.getElementById('gameCanvas')
+                || document.querySelector('canvas');
+            if (canvas && typeof canvas.getBoundingClientRect === 'function') {
+                const rect = canvas.getBoundingClientRect();
+                const boxWidth = g && g.boxWidth > 0
+                    ? g.boxWidth
+                    : (g && g.width > 0 ? g.width : rect.width);
+                const pos = uiScale.computeTitlePosition(rect, boxWidth, BUTTON_X, BUTTON_Y);
+                left = pos.left;
+                top = pos.top;
+            }
+        } catch (e) {
+            // 画布尚未布局时退回窗口左上角，下一次 resize/load 会再校正
+        }
+
+        _titleBtnWrap.style.setProperty('--ml-title-left', left + 'px');
+        _titleBtnWrap.style.setProperty('--ml-title-top', top + 'px');
+    }
+
     function setupTitleButton() {
         if (_titleBtnWrap) return;
 
         _titleBtnWrap = document.createElement('div');
         _titleBtnWrap.className = 'ml-title-btn-wrap';
         _titleBtnWrap.id = 'ml-title-btn-wrap';
-        _titleBtnWrap.style.left = BUTTON_X + 'px';
-        _titleBtnWrap.style.top = BUTTON_Y + 'px';
         _titleBtnWrap.style.display = 'none';
 
         const titleUpdateBadge = document.createElement('span');
@@ -5218,6 +5240,10 @@
         _titleBtnWrap.appendChild(titleUpdateBadge);
         _titleBtnWrap.appendChild(_titleBtn);
         document.body.appendChild(_titleBtnWrap);
+        updateTitleButtonPosition();
+        if (typeof window !== 'undefined' && window.requestAnimationFrame) {
+            window.requestAnimationFrame(updateTitleButtonPosition);
+        }
 
         _titleBtn.addEventListener('click', () => {
             showModManager();
@@ -5360,6 +5386,10 @@
     if (!_languageConfigs[_currentLanguage]) {
         _currentLanguage = 'zh_CN';
     }
+    // 启动即写好 UI 尺度变量：标题画面按钮、piracyGate 确认框等不经过「打开管理器」流程
+    _uiFontLevel = uiScale.normalizeFontLevel(initMlConfig.ml_ui_font_level);
+    applyUiMetrics();
+    window.addEventListener('resize', scheduleUiMetrics);
     cleanupLegacyModEntriesFromPluginsJs();
     installBootstrapHooks();
     installWindowLoadFallback();
@@ -5371,6 +5401,8 @@
         if (!_languageConfigs[_currentLanguage]) {
             _currentLanguage = 'zh_CN';
         }
+        // 启动早期 Graphics 可能未就绪；load 时按真实画布比例再校准一次
+        applyUiMetrics();
         setupTitleButton();
     });
 

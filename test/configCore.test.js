@@ -73,7 +73,7 @@ metaKeyCases.forEach(([key, expected]) => {
 test('getDefaultModLoaderConfig: includes workshop defaults', () => {
     const defaults = cc.getDefaultModLoaderConfig();
     assert.strictEqual(defaults.ml_theme, 'dark');
-    assert.strictEqual(defaults.ml_ui_scale, '100');
+    assert.strictEqual(defaults.ml_ui_font_level, 'm');
     assert.strictEqual(defaults.ml_language, 'zh_CN');
     assert.deepStrictEqual(defaults.workshop, cc.DEFAULT_WORKSHOP_CONFIG);
 });
