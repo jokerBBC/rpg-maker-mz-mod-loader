@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "id": "modloader-manager",
-  "version": "V4.6.1",
-  "publishedAt": "2026-12-27T04:48:53Z",
+  "version": "V4.6.2",
+  "publishedAt": "2026-12-27T06:32:44Z",
   "changelogPath": "docs/modloader_CHANGELOG.md",
   "files": [
     {
       "path": "ModLoader.js",
-      "sha256": "44565bdee3da0dc2f299890130559862bc529589ee5e871a2aaae173be646d5a",
+      "sha256": "c937eb7bf75afd7fb680750afa2f808b1392f4c3f5fcbdc40eb8d045c946ee14",
       "size": 244277
     },
     {
@@ -37,12 +37,12 @@
     },
     {
       "path": "docs/README-en.md",
-      "sha256": "3ee19ad741e4bcd0b6837fc039cb1a69b69cbd9f536bfe476404a840a9cea75b",
+      "sha256": "63903e818d19f110e13a8802554adc3c39708516e073a62987040980cafef013",
       "size": 17901
     },
     {
       "path": "docs/README.md",
-      "sha256": "9b9c9622e6033e8e301c7b53643e24ac3d0e7a0ed0fdbfff7c73bd8c5f3fdc50",
+      "sha256": "55fe182a60bec6490401aef72b560e93a0e80e1a13613a92a40104a7bd0573b7",
       "size": 16895
     },
     {
@@ -102,13 +102,13 @@
     },
     {
       "path": "docs/modloader_CHANGELOG.md",
-      "sha256": "39fd9e040d3dbd4e90df3786a28911fbda7d5109978b6084270767ee3c941fb8",
-      "size": 65142
+      "sha256": "2bf7c35bd5972c605de60a6747c5388ebf132bc86decc108cc299fe7b98f4f4c",
+      "size": 66201
     },
     {
       "path": "docs/mod商店拓展.md",
-      "sha256": "31ac7991c81794125ca7d1c137183fad74d52f418ec42ff0b3bf88a007246d65",
-      "size": 34389
+      "sha256": "6fd823fdf10b7b783204259ad5b122ddea58f682f7c4f0cab103efec502a6dfa",
+      "size": 35204
     },
     {
       "path": "docs/使用手册.md",
@@ -127,13 +127,13 @@
     },
     {
       "path": "libs/modLoaderUpdater.js",
-      "sha256": "23c72a74b81ac6d4779d9e8fb173ecffee23c77f268faa8acfa331d1c3c555c4",
-      "size": 76737
+      "sha256": "55f1ca6b2e695ef4ef77ed9af9caed68518097ecb0bb13ac401118e756967814",
+      "size": 79497
     },
     {
       "path": "libs/modStore.js",
-      "sha256": "a1704642bb977172cf6d5d2789b1d8e6995092c291f51472dba458510900df78",
-      "size": 145138
+      "sha256": "2048de0cc5d5f978ab53957f39d093768e3066db6f508e4224ddda0014448298",
+      "size": 149807
     },
     {
       "path": "libs/purify.min.js",

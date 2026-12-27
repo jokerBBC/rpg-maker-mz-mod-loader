@@ -119,6 +119,7 @@
             errHttpsOnly: '仅允许 https',
             errRedirectTooMany: '重定向过多',
             errRedirectInvalid: '重定向 URL 无效',
+            errRedirectBlocked: '下载被重定向到未授权域名，已中止',
             errSizeLimit: '超过体积上限',
             errTimeout: '请求超时',
             errHttp: 'HTTP {code}',
@@ -238,6 +239,7 @@
             errHttpsOnly: '僅允許 https',
             errRedirectTooMany: '重定向過多',
             errRedirectInvalid: '重定向 URL 無效',
+            errRedirectBlocked: '下載被重定向到未授權網域，已中止',
             errSizeLimit: '超過體積上限',
             errTimeout: '請求逾時',
             errHttp: 'HTTP {code}',
@@ -357,6 +359,7 @@
             errHttpsOnly: 'HTTPS only',
             errRedirectTooMany: 'Too many redirects',
             errRedirectInvalid: 'Invalid redirect URL',
+            errRedirectBlocked: 'Download was redirected to an unauthorized host; aborted',
             errSizeLimit: 'Size limit exceeded',
             errTimeout: 'Request timed out',
             errHttp: 'HTTP {code}',
@@ -448,12 +451,65 @@
         return /ECONNRESET|socket hang up/i.test(String((err && err.message) || ''));
     }
 
-    function httpsTlsOptions(hostname, sniAttempt) {
-        const opts = isLocalHttpsHost(hostname) ? { rejectUnauthorized: false } : {};
+    function httpsTlsOptions(hostname, sniAttempt, allowLocalInsecure) {
+        // 本地自签证书例外只在显式开启 allowInsecureLocalHttps 时生效（默认关闭）
+        const opts = (allowLocalInsecure === true && isLocalHttpsHost(hostname))
+            ? { rejectUnauthorized: false }
+            : {};
         if (sniAttempt && isSniRetryableHost(hostname)) {
             opts.servername = String(hostname).toUpperCase();
         }
         return opts;
+    }
+
+    // 已知平台的官方跳转关系（raw → CDN / Release 附件 → CDN）。
+    // 以 '.' 开头表示子域后缀规则（仅限平台自控域名）；其余跨主机跳转必须由 catalog 条目的 hosts
+    // 明确列出；未列出的目标一律拒绝（fail-closed）。
+    const REDIRECT_HOST_RULES = {
+        'gitee.com': ['.giteeusercontent.com'],
+        'github.com': ['.githubusercontent.com'],
+        'www.github.com': ['.githubusercontent.com']
+    };
+
+    function buildAllowedRedirectHosts(primaryUrl, extraHosts) {
+        const allowed = {};
+        const suffixes = [];
+        function addHost(h) {
+            const s = String(h || '').trim().toLowerCase();
+            if (s) allowed[s] = true;
+        }
+        let primaryHost = '';
+        try { primaryHost = new urlMod.URL(String(primaryUrl || '')).hostname.toLowerCase(); } catch (e) { /* ignore */ }
+        addHost(primaryHost);
+        if (Array.isArray(extraHosts)) extraHosts.forEach(addHost);
+        Object.keys(allowed).slice().forEach(function (h) {
+            const rules = REDIRECT_HOST_RULES[h];
+            if (!rules) return;
+            rules.forEach(function (rule) {
+                if (rule.charAt(0) === '.') {
+                    if (suffixes.indexOf(rule) === -1) suffixes.push(rule);
+                } else {
+                    addHost(rule);
+                }
+            });
+        });
+        return Object.keys(allowed).concat(suffixes);
+    }
+
+    function isRedirectHostAllowed(nextUrl, allowedHosts) {
+        let host = '';
+        try { host = new urlMod.URL(String(nextUrl || '')).hostname.toLowerCase(); } catch (e) { return false; }
+        if (!host) return false;
+        const list = Array.isArray(allowedHosts) ? allowedHosts : [];
+        for (let i = 0; i < list.length; i++) {
+            const rule = String(list[i]).toLowerCase();
+            if (rule.charAt(0) === '.') {
+                if (host.length > rule.length && host.slice(-rule.length) === rule) return true;
+            } else if (rule === host) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ---- 运行时状态 ----
@@ -706,6 +762,7 @@
         return {
             maxDownloadBytes: DEFAULT_MAX_BYTES,
             autoPullUpdates: true,
+            allowInsecureLocalHttps: false,
             sources: [],
             suppressInstallHint: false,
             seenMods: {}
@@ -740,6 +797,7 @@
         if (isFinite(max) && max > 0) cfg.maxDownloadBytes = Math.floor(max);
         cfg.suppressInstallHint = !!raw.suppressInstallHint;
         cfg.autoPullUpdates = raw.autoPullUpdates !== false;
+        cfg.allowInsecureLocalHttps = raw.allowInsecureLocalHttps === true;
         cfg.seenMods = normalizeSeenMods(raw.seenMods);
         cfg.sources = [];
         if (Array.isArray(raw.sources)) {
@@ -1095,6 +1153,10 @@
         const redirectLeft = options.redirectLeft != null ? options.redirectLeft : 5;
         const rangeStart = options.rangeStart != null ? options.rangeStart : 0;
         const sniAttempt = options.sniAttempt || 0;
+        const allowLocalInsecure = options.allowLocalInsecure === true;
+        const allowedRedirectHosts = (Array.isArray(options.allowedRedirectHosts) && options.allowedRedirectHosts.length)
+            ? options.allowedRedirectHosts.map(function (h) { return String(h).toLowerCase(); })
+            : buildAllowedRedirectHosts(rawUrl, null);
         const u = parseHttpsUrl(rawUrl);
 
         return new Promise(function (resolve, reject) {
@@ -1130,7 +1192,7 @@
                 method: 'GET',
                 headers: headers,
                 timeout: REQUEST_TIMEOUT_MS
-            }, httpsTlsOptions(u.hostname, sniAttempt)), function (res) {
+            }, httpsTlsOptions(u.hostname, sniAttempt, allowLocalInsecure)), function (res) {
                 const code = res.statusCode || 0;
                 if (code >= 300 && code < 400 && res.headers.location) {
                     res.resume();
@@ -1145,6 +1207,10 @@
                         fail(new Error(storeT('errRedirectInvalid')));
                         return;
                     }
+                    if (!isRedirectHostAllowed(next, allowedRedirectHosts)) {
+                        fail(new Error(storeT('errRedirectBlocked')));
+                        return;
+                    }
                     // gitee.com/raw 会 302 到 raw.giteeusercontent.com，该域名可能被 SNI 重置或 DNS 污染；
                     // 失败时改走 Gitee 官方 API 取同一个文件（清单 / 安装包 / 更新日志都走这里）。
                     const fbUrl = options.apiFallbackUrl || giteeApiFallbackUrl(rawUrl);
@@ -1154,7 +1220,9 @@
                         redirectLeft: redirectLeft - 1,
                         rangeStart: rangeStart,
                         sniAttempt: 0,
-                        apiFallbackUrl: fbUrl
+                        apiFallbackUrl: fbUrl,
+                        allowLocalInsecure: allowLocalInsecure,
+                        allowedRedirectHosts: allowedRedirectHosts
                     }).then(done, function (err) {
                         if (!fbUrl || rangeStart > 0) { fail(err); return; }
                         giteeApiFetchBuffer(fbUrl, maxBytes).then(done, function () { fail(err); });
@@ -1224,7 +1292,11 @@
             });
             req.on('error', function (err) {
                 if (!settled && !sniAttempt && isSniRetryableHost(u.hostname) && isConnResetError(err)) {
-                    requestBuffer(rawUrl, Object.assign({}, options, { sniAttempt: 1 })).then(done, fail);
+                    requestBuffer(rawUrl, Object.assign({}, options, {
+                        sniAttempt: 1,
+                        allowLocalInsecure: allowLocalInsecure,
+                        allowedRedirectHosts: allowedRedirectHosts
+                    })).then(done, fail);
                     return;
                 }
                 fail(err);
@@ -1243,6 +1315,10 @@
         const expectedSize = options.expectedSize != null ? Number(options.expectedSize) : null;
         const onProgress = typeof options.onProgress === 'function' ? options.onProgress : null;
         const allowResume = expectedSize != null && expectedSize > RESUME_THRESHOLD_BYTES;
+        const allowLocalInsecure = options.allowLocalInsecure === true;
+        const allowedRedirectHosts = (Array.isArray(options.allowedRedirectHosts) && options.allowedRedirectHosts.length)
+            ? options.allowedRedirectHosts.map(function (h) { return String(h).toLowerCase(); })
+            : buildAllowedRedirectHosts(rawUrl, options.hosts);
 
         ensureDir(pathMod.dirname(destPath));
 
@@ -1320,7 +1396,7 @@
                     method: 'GET',
                     headers: headers,
                     timeout: allowResume ? 0 : REQUEST_TIMEOUT_MS
-                }, httpsTlsOptions(u.hostname, sniAttempt)), function (res) {
+                }, httpsTlsOptions(u.hostname, sniAttempt, allowLocalInsecure)), function (res) {
                     const code = res.statusCode || 0;
                     if (code >= 300 && code < 400 && res.headers.location) {
                         res.resume();
@@ -1333,6 +1409,10 @@
                             next = new urlMod.URL(next, u).href;
                         } catch (e) {
                             reject(new Error(storeT('errRedirectInvalid')));
+                            return;
+                        }
+                        if (!isRedirectHostAllowed(next, allowedRedirectHosts)) {
+                            reject(new Error(storeT('errRedirectBlocked')));
                             return;
                         }
                         // gitee.com/raw 会 302 到 raw.giteeusercontent.com，该域名可能被 SNI 重置或 DNS 污染；
@@ -1722,8 +1802,11 @@
     }
 
     function fetchOneCatalog(source) {
+        const cfg = getConfig();
         return requestBuffer(source.catalogUrl, {
-            maxBytes: Math.min(getConfig().maxDownloadBytes, 2 * 1024 * 1024)
+            maxBytes: Math.min(cfg.maxDownloadBytes, 2 * 1024 * 1024),
+            allowedRedirectHosts: buildAllowedRedirectHosts(source.catalogUrl, null),
+            allowLocalInsecure: cfg.allowInsecureLocalHttps === true
         }).then(function (result) {
             const buf = Buffer.isBuffer(result) ? result : result.buffer;
             const text = buf.toString('utf-8');
@@ -2021,6 +2104,8 @@
                 return downloadToFile(entry.downloadUrl, partialPath, {
                     maxBytes: maxBytes,
                     expectedSize: entry.size,
+                    hosts: entry.hosts,
+                    allowLocalInsecure: getConfig().allowInsecureLocalHttps === true,
                     onProgress: function (p) {
                         setJob(entry.sourceId, entry.packageName, {
                             status: 'downloading',
@@ -2213,7 +2298,11 @@
 
     function fetchRemoteChangelog(entry) {
         assertDownloadHost(entry, entry.changelogUrl);
-        return requestBuffer(entry.changelogUrl, { maxBytes: CHANGELOG_MAX_BYTES }).then(function (result) {
+        return requestBuffer(entry.changelogUrl, {
+            maxBytes: CHANGELOG_MAX_BYTES,
+            allowedRedirectHosts: buildAllowedRedirectHosts(entry.changelogUrl, entry.hosts),
+            allowLocalInsecure: getConfig().allowInsecureLocalHttps === true
+        }).then(function (result) {
             const buf = Buffer.isBuffer(result) ? result : result.buffer;
             const text = buf.toString('utf-8');
             if (!String(text || '').trim()) {

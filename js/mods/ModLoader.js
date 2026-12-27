@@ -96,7 +96,7 @@
 
     // ---- 1.1 常量、版本与日志 ----
     const ModName = "ModLoader";
-    const VERSION = "V4.6.1";
+    const VERSION = "V4.6.2";
     const DEBUG_LEVEL = 3;
 
     const log = (level, ...args) => {

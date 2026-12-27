@@ -31,6 +31,13 @@
     // 管理器仓作者自控，不设体积上限（用大数兜底防失控）
     const MAX_BYTES = Number.MAX_SAFE_INTEGER;
 
+    // 允许的跨主机跳转：仅平台官方 raw → CDN（'.' 开头为平台自控子域后缀规则；其余一律 fail-closed）
+    const REDIRECT_HOST_RULES = {
+        'gitee.com': ['.giteeusercontent.com'],
+        'github.com': ['.githubusercontent.com'],
+        'www.github.com': ['.githubusercontent.com']
+    };
+
     const MIRRORS = {
         atomgit: {
             id: 'atomgit',
@@ -123,6 +130,7 @@
             errHttp: 'HTTP {code}',
             errRedirectTooMany: '重定向过多',
             errChannelInvalid: 'channel.json 无效',
+            errRedirectBlocked: '更新被重定向到未授权域名，已中止',
             errCatalogInvalid: 'catalog.json 无效',
             errSha256: 'sha256 校验失败：{path}',
             errBusy: '正在进行检查或更新，请稍候',
@@ -186,6 +194,7 @@
             errHttp: 'HTTP {code}',
             errRedirectTooMany: '重定向過多',
             errChannelInvalid: 'channel.json 無效',
+            errRedirectBlocked: '更新被重定向到未授權網域，已中止',
             errCatalogInvalid: 'catalog.json 無效',
             errSha256: 'sha256 校驗失敗：{path}',
             errBusy: '正在進行檢查或更新，請稍候',
@@ -249,6 +258,7 @@
             errHttp: 'HTTP {code}',
             errRedirectTooMany: 'Too many redirects',
             errChannelInvalid: 'Invalid channel.json',
+            errRedirectBlocked: 'Update was redirected to an unauthorized host; aborted',
             errCatalogInvalid: 'Invalid catalog.json',
             errSha256: 'SHA256 mismatch: {path}',
             errBusy: 'Check/update already in progress',
@@ -841,11 +851,54 @@
         });
     }
 
+    function buildAllowedRedirectHosts(primaryUrl) {
+        const allowed = {};
+        const suffixes = [];
+        function addHost(h) {
+            const s = String(h || '').trim().toLowerCase();
+            if (s) allowed[s] = true;
+        }
+        let primaryHost = '';
+        try { primaryHost = new urlMod.URL(String(primaryUrl || '')).hostname.toLowerCase(); } catch (e) { /* ignore */ }
+        addHost(primaryHost);
+        Object.keys(allowed).slice().forEach(function (h) {
+            const rules = REDIRECT_HOST_RULES[h];
+            if (!rules) return;
+            rules.forEach(function (rule) {
+                if (rule.charAt(0) === '.') {
+                    if (suffixes.indexOf(rule) === -1) suffixes.push(rule);
+                } else {
+                    addHost(rule);
+                }
+            });
+        });
+        return Object.keys(allowed).concat(suffixes);
+    }
+
+    function isRedirectHostAllowed(nextUrl, allowedHosts) {
+        let host = '';
+        try { host = new urlMod.URL(String(nextUrl || '')).hostname.toLowerCase(); } catch (e) { return false; }
+        if (!host) return false;
+        const list = Array.isArray(allowedHosts) ? allowedHosts : [];
+        for (let i = 0; i < list.length; i++) {
+            const rule = String(list[i]).toLowerCase();
+            if (rule.charAt(0) === '.') {
+                if (host.length > rule.length && host.slice(-rule.length) === rule) return true;
+            } else if (rule === host) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     function requestBuffer(rawUrl, options) {
         options = options || {};
         const maxBytes = options.maxBytes != null ? options.maxBytes : MAX_BYTES;
         const redirectLeft = options.redirectLeft != null ? options.redirectLeft : 5;
         const sniAttempt = options.sniAttempt || 0;
+        const allowedRedirectHosts = (Array.isArray(options.allowedRedirectHosts) && options.allowedRedirectHosts.length)
+            ? options.allowedRedirectHosts.map(function (h) { return String(h).toLowerCase(); })
+            : buildAllowedRedirectHosts(rawUrl);
         const u = parseHttpsUrl(rawUrl);
 
         return new Promise(function (resolve, reject) {
@@ -895,6 +948,10 @@
                         fail(new Error(t('errUrlInvalid')));
                         return;
                     }
+                    if (!isRedirectHostAllowed(next, allowedRedirectHosts)) {
+                        fail(new Error(t('errRedirectBlocked')));
+                        return;
+                    }
                     // gitee.com/raw 会 302 到 raw.giteeusercontent.com，该域名可能被 SNI 重置或 DNS 污染；
                     // 失败时改走 Gitee 官方 API 取同一个文件（GitHub 镜像不受影响，无需兜底）。
                     const fbUrl = options.apiFallbackUrl || giteeApiFallbackUrl(rawUrl);
@@ -902,7 +959,8 @@
                         maxBytes: maxBytes,
                         redirectLeft: redirectLeft - 1,
                         sniAttempt: 0,
-                        apiFallbackUrl: fbUrl
+                        apiFallbackUrl: fbUrl,
+                        allowedRedirectHosts: allowedRedirectHosts
                     }).then(done, function (err) {
                         if (!fbUrl) { fail(err); return; }
                         giteeApiFetchBytes(fbUrl, maxBytes).then(done, function () { fail(err); });
@@ -936,7 +994,8 @@
                         maxBytes: maxBytes,
                         redirectLeft: redirectLeft,
                         sniAttempt: 1,
-                        apiFallbackUrl: options.apiFallbackUrl
+                        apiFallbackUrl: options.apiFallbackUrl,
+                        allowedRedirectHosts: allowedRedirectHosts
                     }).then(done, fail);
                     return;
                 }

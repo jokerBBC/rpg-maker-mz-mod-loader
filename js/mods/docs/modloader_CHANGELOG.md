@@ -1,5 +1,16 @@
 # ModLoader 更新日志
 
+## V4.6.2 (2026-12-27)
+
+### 安全
+
+- **修复**：Mod 商店与管理器更新的 HTTP 重定向改为目标主机白名单（fail-closed）：仅允许同主机、catalog 条目 `hosts` 列出的主机、以及平台官方跳转（Gitee → `*.giteeusercontent.com`；GitHub → `*.githubusercontent.com`），其余重定向直接中止。自建 CDN 与源不同域时，请把 CDN 域名写进 catalog 条目的 `hosts`。
+- **修复**：Mod 商店本地自签证书例外（`rejectUnauthorized:false`）改为默认关闭，仅在 `mod_store.json` 显式开启 `allowInsecureLocalHttps` 时对 localhost 生效，且不会被跨主机重定向触发。
+
+### 版本计划
+
+- **说明**：V5 起 Mod 商店与管理器在线更新将启用目录签名（Ed25519）与防回滚机制，不再接受未签名目录。**V4.6.X 不启用签名校验**：使用的 Mod 源若已停止维护（未签名），请留在 V4.6.X 继续使用，不要手动升级到 V5。Mod 源作者如愿意跟进，请使用 V5 版发布工具对目录签名并重新分发。
+
 ## V4.6.1 (2026-12-27)
 
 ### 多语言

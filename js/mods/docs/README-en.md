@@ -6,7 +6,7 @@
 
 **[中文版 README](README.md)**
 
-In-game mod manager **V4.6.1**
+In-game mod manager **V4.6.2**
 
 An in-game mod management & distribution platform for RPG Maker MZ: **local mods / Steam Workshop / Mod Store** multi-channel distribution and online updates, with toggles, parameter editing, load order and dependency checks in one place. **Multilingual UI** is supported (Simplified Chinese / Traditional Chinese / English).
 In the AI era, writing mod code and producing in-game assets is no longer a problem. The mod manager's bottleneck has shifted from "how players conveniently manage mods through a UI" and "how mod authors conveniently build mods" to: **mod standardization (compatibility) → initial distribution → ongoing mod maintenance & updates → painless mod updates for players**. When production becomes easy, distribution and maintenance are the new pain points.
@@ -343,4 +343,4 @@ MIT License — see [LICENSE](LICENSE)
 
 ***
 
-**Version**: V4.6.1 | **Updated**: 2026-12-27
+**Version**: V4.6.2 | **Updated**: 2026-12-27

@@ -58,7 +58,12 @@ function createHttpsStub(router) {
             const host = options.hostname;
             const pathname = String(options.path || '').split('?')[0];
             const servername = options.servername || null;
-            calls.push({ host: host, path: pathname, servername: servername });
+            calls.push({
+                host: host,
+                path: pathname,
+                servername: servername,
+                rejectUnauthorized: options.rejectUnauthorized
+            });
             const route = router(host, pathname, servername);
             assert.ok(route, '未路由的请求: ' + host + pathname);
             const req = new EventEmitter();
@@ -149,19 +154,21 @@ function buildModule(src, fnNames, constNames, deps) {
 
 const MODSTORE_FNS = [
     'isSniRetryableHost', 'isConnResetError', 'isLocalHttpsHost', 'httpsTlsOptions',
+    'buildAllowedRedirectHosts', 'isRedirectHostAllowed',
     'parseHttpsUrl', 'giteeApiFallbackUrl', 'giteeApiBlobUrl', 'giteeApiFetchFileBytes',
     'giteeApiFetchBuffer', 'downloadViaGiteeApi', 'requestBuffer',
     'ensureDir', 'removePathSafe', 'hashFile', 'downloadToFile'
 ];
 const UPDATER_FNS = [
     'isSniRetryableHost', 'isConnResetError', 'parseHttpsUrl', 'giteeApiFallbackUrl',
-    'giteeApiBlobUrl', 'giteeApiFetchBytes', 'requestBuffer'
+    'giteeApiBlobUrl', 'giteeApiFetchBytes', 'buildAllowedRedirectHosts',
+    'isRedirectHostAllowed', 'requestBuffer'
 ];
 
 function buildStoreModule(router) {
     const stub = createHttpsStub(router);
     const fsStub = createFsStub();
-    const mod = buildModule(MODSTORE_SRC, MODSTORE_FNS, ['SNI_RETRY_HOST_RE'], {
+    const mod = buildModule(MODSTORE_SRC, MODSTORE_FNS, ['SNI_RETRY_HOST_RE', 'REDIRECT_HOST_RULES'], {
         urlMod: require('url'),
         https: stub.https,
         fs: fsStub.fs,
@@ -172,7 +179,7 @@ function buildStoreModule(router) {
 
 function buildUpdaterModule(router) {
     const stub = createHttpsStub(router);
-    const mod = buildModule(UPDATER_SRC, UPDATER_FNS, ['SNI_RETRY_HOST_RE'], {
+    const mod = buildModule(UPDATER_SRC, UPDATER_FNS, ['SNI_RETRY_HOST_RE', 'REDIRECT_HOST_RULES'], {
         urlMod: require('url'),
         https: stub.https,
         fs: createFsStub().fs,
@@ -265,7 +272,9 @@ test('自建静态页 302 到 CDN 后被重置：原样报错，不触发任何 
         if (host === 'cdn.example.com') return { error: { code: 'ECONNRESET', message: 'read ECONNRESET' } };
         throw new Error('unexpected ' + host);
     });
-    return rejectsWith(built.mod.requestBuffer('https://example.com/mods/catalog.json'), 'ECONNRESET')
+    return rejectsWith(built.mod.requestBuffer('https://example.com/mods/catalog.json', {
+        allowedRedirectHosts: ['example.com', 'cdn.example.com']
+    }), 'ECONNRESET')
         .then(function () {
             assert.strictEqual(apiCalls(built.calls).length, 0, '不应调用 Gitee API');
         });
@@ -380,7 +389,9 @@ test('安装包 · 自建 CDN 302 后 200：正常落盘，行为不变', functi
         if (host === 'cdn.example.com') return { status: 200, body: payload };
         throw new Error('unexpected ' + host);
     });
-    return built.mod.downloadToFile('https://example.com/pack.zip', '/tmp/modstore-t/pack.zip').then(function (r) {
+    return built.mod.downloadToFile('https://example.com/pack.zip', '/tmp/modstore-t/pack.zip', {
+        allowedRedirectHosts: ['example.com', 'cdn.example.com']
+    }).then(function (r) {
         assert.strictEqual(r.bytes, payload.length);
         assert.ok(/^[0-9a-f]{64}$/.test(r.sha256), 'sha256 形态');
         assert.strictEqual(built.files.get('/tmp/modstore-t/pack.zip').toString(), 'ZIPDATA-CDN');
@@ -475,4 +486,98 @@ test('管理器更新 · AtomGit 第一跳失败：不映射、不兜底（由 m
         .then(function () {
             assert.strictEqual(apiCalls(built.calls).length, 0);
         });
+});
+
+// =====================================================================
+// 5. 重定向目标主机白名单（fail-closed）与本地证书例外
+// =====================================================================
+
+test('商店 · 跨主机 302 到未授权域名：拒绝并报 errRedirectBlocked', function () {
+    const built = buildStoreModule(function (host) {
+        if (host === 'example.com') return { status: 302, location: 'https://evil.example.net/catalog.json' };
+        throw new Error('unexpected ' + host);
+    });
+    return rejectsWith(built.mod.requestBuffer('https://example.com/mods/catalog.json'), 'errRedirectBlocked')
+        .then(function () {
+            assert.strictEqual(built.calls.filter(function (c) { return c.host === 'evil.example.net'; }).length, 0,
+                '不应请求未授权主机');
+        });
+});
+
+test('商店 · 安装包 302 到未授权域名：拒绝（downloadToFile）', function () {
+    const built = buildStoreModule(function (host) {
+        if (host === 'example.com') return { status: 302, location: 'https://evil.example.net/pack.zip' };
+        throw new Error('unexpected ' + host);
+    });
+    return rejectsWith(built.mod.downloadToFile('https://example.com/pack.zip', '/tmp/modstore-t/pack.zip'), 'errRedirectBlocked')
+        .then(function () {
+            assert.strictEqual(built.files.has('/tmp/modstore-t/pack.zip'), false);
+        });
+});
+
+test('商店 · 302 到 127.0.0.1（本地服务）：即使带 allowLocalInsecure 也按主机白名单拒绝', function () {
+    const built = buildStoreModule(function (host) {
+        if (host === 'example.com') return { status: 302, location: 'https://127.0.0.1:8443/x' };
+        throw new Error('unexpected ' + host);
+    });
+    return rejectsWith(built.mod.requestBuffer('https://example.com/mods/catalog.json', {
+        allowLocalInsecure: true
+    }), 'errRedirectBlocked');
+});
+
+test('商店 · 本地自签证书例外默认关闭，仅 allowLocalInsecure 显式开启时生效', function () {
+    const built = buildStoreModule(function (host) {
+        if (host === '127.0.0.1') return { status: 200, body: 'ok' };
+        throw new Error('unexpected ' + host);
+    });
+    return built.mod.requestBuffer('https://127.0.0.1:8443/mods/catalog.json').then(function () {
+        const plain = built.calls[built.calls.length - 1];
+        assert.notStrictEqual(plain.rejectUnauthorized, false, '默认不得跳过证书校验');
+        return built.mod.requestBuffer('https://127.0.0.1:8443/mods/catalog.json', { allowLocalInsecure: true });
+    }).then(function () {
+        const local = built.calls[built.calls.length - 1];
+        assert.strictEqual(local.rejectUnauthorized, false, '显式开启时允许本地自签');
+    });
+});
+
+test('更新器 · 302 到未授权域名：拒绝（不触发 Gitee API 兜底）', function () {
+    const built = buildUpdaterModule(function (host) {
+        if (host === 'api.atomgit.com') return { status: 302, location: 'https://evil.example.net/catalog.json' };
+        throw new Error('unexpected ' + host);
+    });
+    return rejectsWith(
+        built.mod.requestBuffer('https://api.atomgit.com/api/v5/repos/o/r/raw/manager/catalog.json?ref=main'),
+        'errRedirectBlocked').then(function () {
+        assert.strictEqual(apiCalls(built.calls).length, 0);
+    });
+});
+
+test('更新器 · Gitee 302 到官方 CDN 仍允许', function () {
+    const built = buildUpdaterModule(function (host) {
+        if (host === 'gitee.com') return { status: 302, location: 'https://raw.giteeusercontent.com/o/r/raw/main/x.json' };
+        if (host === 'raw.giteeusercontent.com') return { status: 200, body: '{"ok":1}' };
+        throw new Error('unexpected ' + host);
+    });
+    return built.mod.requestBuffer('https://gitee.com/o/r/raw/main/x.json').then(function (buf) {
+        assert.strictEqual(buf.toString(), '{"ok":1}');
+    });
+});
+
+test('商店 · 平台后缀规则只认自控子域（相似域名被拒）', function () {
+    const built = buildStoreModule(function (host) {
+        if (host === 'gitee.com') return { status: 302, location: 'https://evil-giteeusercontent.com/x.zip' };
+        throw new Error('unexpected ' + host);
+    });
+    return rejectsWith(built.mod.requestBuffer('https://gitee.com/o/r/raw/main/x.zip'), 'errRedirectBlocked');
+});
+
+test('商店 · GitHub Release 附件跳转到 *.githubusercontent.com 允许', function () {
+    const built = buildStoreModule(function (host) {
+        if (host === 'github.com') return { status: 302, location: 'https://objects.githubusercontent.com/x.zip' };
+        if (host === 'objects.githubusercontent.com') return { status: 200, body: 'zip' };
+        throw new Error('unexpected ' + host);
+    });
+    return built.mod.requestBuffer('https://github.com/o/r/releases/download/V1/x.zip').then(function (r) {
+        assert.strictEqual(r.buffer.toString(), 'zip');
+    });
 });

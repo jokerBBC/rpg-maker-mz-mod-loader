@@ -125,6 +125,12 @@
 | `hosts` | 建议 | 下载 / changelog 域名白名单（zip 与日志不同域时须都列入） |
 | ~~`title`~~ | — | **已废弃**（2026-08-23 起发布工具不再写入；客户端 UI 不读） |
 
+**下载与跳转安全（V4.6.2）**：
+
+- **重定向白名单（fail-closed）**：所有 https 请求（catalog / zip / changelog）跟随 302 时，目标主机必须是「当前主机 / 条目 `hosts` / 平台官方跳转（Gitee → `*.giteeusercontent.com`；GitHub → `*.githubusercontent.com`）」之一，否则中止（`errRedirectBlocked`）。自建 CDN 与源不同域时，把 CDN 域名写进条目 `hosts`。
+- **本地自签证书**：`mod_store.json` 的 `allowInsecureLocalHttps` 默认 `false`；仅显式设为 `true` 时对 `127.0.0.1 / localhost / ::1` 跳过证书校验（本地测试用），且不会被跨主机重定向触发。
+- **目录签名**：Ed25519 签名 / 公钥固定 / 防回滚机制将在 V5 引入，V4.6.X 不要求目录签名（未签名旧源继续可用）。
+
 ### 5.1 Mod 更新日志（changelog）
 
 **目标**：玩家下载/更新前可预览本 Mod 的 Markdown 更新说明；无日志的包零负担。
