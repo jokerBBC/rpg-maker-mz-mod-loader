@@ -1,34 +1,34 @@
 {
   "schema": 1,
   "id": "modloader-manager",
-  "version": "V4.5.5",
-  "publishedAt": "2026-11-16T08:30:14Z",
+  "version": "V4.6.0",
+  "publishedAt": "2026-12-27T03:58:50Z",
   "changelogPath": "docs/modloader_CHANGELOG.md",
   "files": [
     {
       "path": "ModLoader.js",
-      "sha256": "63efaf7e903fbe3979ea1324ff5c495c884f16edc2c5a07a3a70530548d510c1",
-      "size": 241773
+      "sha256": "643a3c7b21b6231305d094b5969a230d06d0798be20fe69e6fd061fcf1d8b741",
+      "size": 244277
     },
     {
       "path": "config/language/en.json",
-      "sha256": "d02fbb34ebf89f61e48943858327c60d64cb1ddc9f6d26a9f9cb4c94e2de7184",
-      "size": 9420
+      "sha256": "3a1245b5d7245c4d067b75da6df6c6d516f875e43fc9f39260ddabb1b8ebbb28",
+      "size": 9413
     },
     {
       "path": "config/language/zh_CN.json",
-      "sha256": "1f64134c8688f70bad0a090238ef8919a5cb9a0701c6dfaf84f520029a0d2d76",
-      "size": 9394
+      "sha256": "03fe076e760128fd3b8f26935c03f8d5cf9bbd91b326b10ed81d9ef9634bfb19",
+      "size": 9376
     },
     {
       "path": "config/language/zh_TW.json",
-      "sha256": "1698e02baf02361f1912bbd2ecd92170007e1f6abf987c9f48e00af6b5bdc20d",
-      "size": 9405
+      "sha256": "653fa4cca463a6d1eb44dd031454b484d05fcf8cc397f817d486fa317e580ba6",
+      "size": 9387
     },
     {
       "path": "config/modloader.css",
-      "sha256": "9d9f91fb0be8f4a928a1be086306c4768c78057c6536f497fe3ab088cebcc868",
-      "size": 47864
+      "sha256": "7a6e1b24f05bc0ebd3ccb7b1588f006f2fadbbed9e80af419b5f1c6b3831ac41",
+      "size": 60885
     },
     {
       "path": "docs/LICENSE",
@@ -37,13 +37,13 @@
     },
     {
       "path": "docs/README-en.md",
-      "sha256": "c52725a707e98f44a489b8ebe7d82b51f05f4216ca88b27bd145e2eb2a806d55",
-      "size": 18431
+      "sha256": "7eda837873543b9e90ae1784858c94f86052894c23ae2dd937397ea9904160dc",
+      "size": 17901
     },
     {
       "path": "docs/README.md",
-      "sha256": "47be4b5d23aaba26362a061a9d627de24249877842918957d7c28ae8aa0a3120",
-      "size": 17429
+      "sha256": "c15b4fdfd97ff58a8c8a57f2f65894b641765eb4b38ff88d48dfaf00345f6370",
+      "size": 16895
     },
     {
       "path": "docs/img/Mod商店界面.png",
@@ -102,18 +102,18 @@
     },
     {
       "path": "docs/modloader_CHANGELOG.md",
-      "sha256": "8c53d048dfc9c432f286e7fdcf96ae612495fad6c115d9aca85a5bb152aea316",
-      "size": 61065
+      "sha256": "56bfe970aa3154f9a76efbbe5d18df32ccbdf54e9895cfc26089ce1588de0cf1",
+      "size": 64938
     },
     {
       "path": "docs/mod商店拓展.md",
-      "sha256": "af3b5d901fbfaa90a0993d50beb5d9593de6666b0c643a0bbc861e6e7aea5195",
-      "size": 34300
+      "sha256": "31ac7991c81794125ca7d1c137183fad74d52f418ec42ff0b3bf88a007246d65",
+      "size": 34389
     },
     {
       "path": "docs/使用手册.md",
-      "sha256": "85cf093c44891f5f439cc9cfac24b2efcdac86b46662c39c642a575cf49dc96a",
-      "size": 26482
+      "sha256": "ba17233e1ec589f9ff5985033b6f7e63aa68034337c8aec6a533355d8ae86e9e",
+      "size": 26369
     },
     {
       "path": "libs/marked.min.js",
@@ -122,23 +122,28 @@
     },
     {
       "path": "libs/modConfigPresets.js",
-      "sha256": "3eb5e54367fb9f4ab456ecdcd1649fdbec5a962ee8a897d321bf3956c91d68dd",
-      "size": 33310
+      "sha256": "880319f99586032f76acfb05237638dc794cc3345710f5f1c6e630cf4d7b56b8",
+      "size": 34092
     },
     {
       "path": "libs/modLoaderUpdater.js",
-      "sha256": "9f3bc4653c891c0a880b1470d7468f7ed393e418841539dea192068fdf7d4a35",
-      "size": 75442
+      "sha256": "28362819bf150c794bb38a54c0cab2b3ab09a9883b02dfa7b9c2c09594e6074f",
+      "size": 76674
     },
     {
       "path": "libs/modStore.js",
-      "sha256": "6b2b5d9a8e022d636053b842b8f7b73cd4c42ee905b2307e0dc801c097f1b0aa",
-      "size": 130806
+      "sha256": "998207f52d39ff0583cf94b0046f357449af3a1c3e0abf3d28e5b50fe40168c6",
+      "size": 145070
+    },
+    {
+      "path": "libs/purify.min.js",
+      "sha256": "fc42f9bf6f37e0df85e1a20ee4045983f89c1d04914f50c1113d8c4afe3a1bcb",
+      "size": 22266
     },
     {
       "path": "modloader/configCore.js",
-      "sha256": "19af4b0b6b759e30076d9a357fa86c3b5f29c60e05f2ee33f9c03aadfd6b297c",
-      "size": 3667
+      "sha256": "d185b9f38d547fdb013ebad4822e5c8c0055384799bd4e48c3d91a9b91b1958d",
+      "size": 3670
     },
     {
       "path": "modloader/dependencyResolver.js",
@@ -196,6 +201,11 @@
       "size": 6337
     },
     {
+      "path": "modloader/uiScale.js",
+      "sha256": "cf91cf482c5b52898a13b8e6cd1e8bf8cd95d6f96fad0a31d889525add6b3efd",
+      "size": 4699
+    },
+    {
       "path": "modloader/workshopBridge.js",
       "sha256": "b90c0634e6fdec2fb8d0850a7a53487361257cf95591ce5504f339c58116a17f",
       "size": 3884
@@ -237,63 +247,13 @@
     },
     {
       "path": "tools/modstore/README.md",
-      "sha256": "09c749e46648d98d917bd378c0a20c9ad4b839c25fe833d135b11f474f01b31b",
-      "size": 11084
-    },
-    {
-      "path": "tools/modstore/gui/README.md",
-      "sha256": "3dbbb8a419b0beccfdf4e275324d83327406673a04d3c6291643dd3862e365ca",
-      "size": 5359
-    },
-    {
-      "path": "tools/modstore/gui/folderDialog.js",
-      "sha256": "309661877a077260830b7c25c7f29506ef471fa64703c4a81a639e4fec3f0118",
-      "size": 1653
-    },
-    {
-      "path": "tools/modstore/gui/gitRemote.js",
-      "sha256": "7078aa3b88cf94814bd1ab0bb6b691d6b019161a96a5102116d9e580f2e18536",
-      "size": 20245
-    },
-    {
-      "path": "tools/modstore/gui/pick-folder.ps1",
-      "sha256": "9b44b295d6ea7a11e67b9bb0adda1215c41a1b44572cdd4bf8decfa6f59de14e",
-      "size": 625
-    },
-    {
-      "path": "tools/modstore/gui/public/app.css",
-      "sha256": "83aa42e3500b00045e985ed434e35dd0bfefdb24db9417eb2eedd8cc27a65217",
-      "size": 5191
-    },
-    {
-      "path": "tools/modstore/gui/public/app.js",
-      "sha256": "d088a223f17c66dda0f4f094991267e63d7c8516fa43b52c83121eafeef95525",
-      "size": 12563
-    },
-    {
-      "path": "tools/modstore/gui/public/index.html",
-      "sha256": "6aa0b41e888f2b07de691e446e576166bd7a491c492b1699632d053dc9e880e6",
-      "size": 6263
-    },
-    {
-      "path": "tools/modstore/gui/server.js",
-      "sha256": "096dd7a71ea0e6828cead621d151584dd2c642d50ae14b31466e5ea495d247f4",
-      "size": 12276
-    },
-    {
-      "path": "tools/modstore/gui/start-gui.bat",
-      "sha256": "1ab46cf04556f1acb917f69ebf5f2a5de2a175ec8232b5146765b7ad8106297f",
-      "size": 612
-    },
-    {
-      "path": "tools/modstore/gui/启动Mod打包工具.bat",
-      "sha256": "1ab46cf04556f1acb917f69ebf5f2a5de2a175ec8232b5146765b7ad8106297f",
-      "size": 612
+      "sha256": "c3de26a334870286fd31595991be1ed355345358bbf412c89f248e2aabc119a9",
+      "size": 10915
     },
     {
       "path": "tools/modstore/modStorePublishCore.js",
-      "sha256": "12ffd247203ce23f5864dcaaf0022debbebad2671dffa193863de466037bedd9",
-      "size": 24820
+      "sha256": "058209c83efefaf61a49edf1bf5c53bdbe04756df04febaba4bb52c64c143150",
+      "size": 24831
     },
     {
       "path": "tools/modstore/modstore-catalog.template.json",

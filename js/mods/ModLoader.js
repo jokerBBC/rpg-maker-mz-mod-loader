@@ -2,7 +2,7 @@
  * @target MZ
  * @plugindesc 游戏内模组管理器（DOM化UI & 现代交互 & 拖放添加Mod & 滑动条/长文本/数据库引用）
  * @author joker创意 / GLM核心代码
- * @version V4.5.5
+ * @version V4.6.0
  *
  * @help
  * 【功能及使用方式】
@@ -96,7 +96,7 @@
 
     // ---- 1.1 常量、版本与日志 ----
     const ModName = "ModLoader";
-    const VERSION = "V4.5.5";
+    const VERSION = "V4.6.0";
     const DEBUG_LEVEL = 3;
 
     const log = (level, ...args) => {
@@ -161,7 +161,8 @@
     const LIBS_DIR = pathMod.join(MODS_DIR, 'libs');
     // 依赖库：由管理器点名加载，不作为扩展脚本执行
     const LIBS_VENDOR_FILES = {
-        'marked.min.js': true
+        'marked.min.js': true,
+        'purify.min.js': true
     };
     const CONFIG_PATH = pathMod.join(MODS_DIR, 'mod_config.json');
     const PLUGINS_PATH = pathMod.join(process.cwd(), 'js', 'plugins.js');
@@ -2798,52 +2799,80 @@
     }
 
     /**
-     * 加载 libs/marked.min.js（依赖库，非扩展脚本）
+     * 加载 libs/ 下的依赖库（非扩展脚本）
      */
-    let _markedLoaded = false;
-    function loadMarkedLibrary() {
-        if (_markedLoaded && typeof marked !== 'undefined') return true;
-        if (typeof marked !== 'undefined') {
-            _markedLoaded = true;
-            return true;
-        }
+    function loadVendorLibrary(fileName, globalName) {
+        const root = typeof window !== 'undefined' ? window : null;
+        if (root && root[globalName]) return true;
         try {
-            const libPath = pathMod.join(LIBS_DIR, 'marked.min.js');
+            const libPath = pathMod.join(LIBS_DIR, fileName);
             if (!fs.existsSync(libPath)) {
-                log(1, 'marked.min.js 不存在: ' + libPath);
+                log(1, fileName + ' 不存在: ' + libPath);
                 return false;
             }
             const code = fs.readFileSync(libPath, 'utf-8');
             const script = document.createElement('script');
             script.textContent = code;
             document.head.appendChild(script);
-            _markedLoaded = typeof marked !== 'undefined';
-            if (_markedLoaded) log(3, 'marked.js 加载成功');
-            else log(1, 'marked.js 注入后全局 marked 仍不可用');
-            return _markedLoaded;
+            const loaded = !!(root && root[globalName]);
+            if (loaded) log(3, fileName + ' 加载成功');
+            else log(1, fileName + ' 注入后全局 ' + globalName + ' 仍不可用');
+            return loaded;
         } catch (e) {
-            log(1, '加载 marked.js 失败:', e.message);
+            log(1, '加载 ' + fileName + ' 失败:', e.message);
             return false;
         }
     }
 
+    let _markedLoaded = false;
+    let _domPurifyLoaded = false;
+    function loadMarkedLibrary() {
+        if (_markedLoaded && typeof marked !== 'undefined') return true;
+        if (typeof marked !== 'undefined') {
+            _markedLoaded = true;
+            return true;
+        }
+        _markedLoaded = loadVendorLibrary('marked.min.js', 'marked');
+        return _markedLoaded;
+    }
+
+    function loadSanitizerLibrary() {
+        if (_domPurifyLoaded && typeof DOMPurify !== 'undefined') return true;
+        if (typeof DOMPurify !== 'undefined') {
+            _domPurifyLoaded = true;
+            return true;
+        }
+        _domPurifyLoaded = loadVendorLibrary('purify.min.js', 'DOMPurify');
+        return _domPurifyLoaded;
+    }
+
     /**
-     * Markdown → HTML（优先 libs/marked.min.js；缺失时纯文本回退）
+     * Markdown → 安全 HTML（marked 解析后必须经 DOMPurify 消毒；缺失时纯文本回退）
      */
     function parseMarkdownToHtml(md) {
         if (!md) return '';
-        if (!loadMarkedLibrary()) {
+        if (!loadMarkedLibrary() || !loadSanitizerLibrary()) {
             return '<pre class="ml-changelog-fallback">' + escapeHtml(md) + '</pre>';
         }
         try {
+            if (typeof DOMPurify === 'undefined' || DOMPurify.isSupported === false) {
+                throw new Error('DOMPurify 不可用');
+            }
             marked.setOptions({
                 gfm: true,
                 breaks: false,
                 pedantic: false
             });
-            return marked.parse(md);
+            const dirtyHtml = marked.parse(md);
+            const cleanHtml = DOMPurify.sanitize(String(dirtyHtml), {
+                USE_PROFILES: { html: true },
+                FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'option', 'iframe', 'object', 'embed', 'link', 'meta', 'base'],
+                FORBID_ATTR: ['style']
+            });
+            if (typeof cleanHtml !== 'string') throw new Error('DOMPurify 未返回 HTML 字符串');
+            return cleanHtml;
         } catch (e) {
-            log(1, 'marked 解析失败:', e.message);
+            log(1, 'Markdown 安全解析失败:', e.message);
             return '<pre class="ml-changelog-fallback">' + escapeHtml(md) + '</pre>';
         }
     }
@@ -5450,7 +5479,7 @@
     }
 
     /**
-     * 扫描并执行 libs/ 下的扩展脚本（跳过依赖库如 marked.min.js）。
+     * 扫描并执行 libs/ 下的扩展脚本（跳过 marked / DOMPurify 等依赖库）。
      * 脚本需自行调用 window.ModLoader 注册接口才会生效；不调用等于未装。
      * 使用 <script> 注入（与 marked 一致），确保浏览器全局 window.ModLoader 可见；
      * Node require() 在 NW.js 模块作用域下可能读不到 window，会导致扩展静默失效。

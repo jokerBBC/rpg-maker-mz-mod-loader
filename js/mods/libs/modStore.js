@@ -136,6 +136,7 @@
             errCatalogInvalid: 'catalog 无效',
             errSha256Failed: 'sha256 校验失败',
             errVersionMismatch: '远程仓库catalog版本号和zip包内的manifest版本不一致，Mod作者请检查修复后再次推送更新。',
+            errRollbackFailed: '更新失败，且旧版本恢复失败。备份仍保留在：{backup}',
             errHttp404Hint: 'HTTP 404：安装包不存在（作者可能已推送新版本）。请先点界面左上角「刷新」按钮或按 F5 重启游戏后再更新。',
             sourceLoadFailedHost: '无法连接 {host}（连接被重置）',
             sourceLoadFailedTimeout: '无法连接 {host}（网络超时或被拦截）',
@@ -254,6 +255,7 @@
             errCatalogInvalid: 'catalog 無效',
             errSha256Failed: 'sha256 校驗失敗',
             errVersionMismatch: '遠端倉庫catalog版本號和zip包內的manifest版本號不一致，Mod作者請檢查修復後再次推送更新。',
+            errRollbackFailed: '更新失敗，且舊版本恢復失敗。備份仍保留在：{backup}',
             errHttp404Hint: 'HTTP 404：安裝包不存在（作者可能已推送新版本）。請先點界面左上角「重新整理」按鈕或按 F5 重啟遊戲後再更新。',
             sourceLoadFailedHost: '無法連線 {host}（連線被重置）',
             sourceLoadFailedTimeout: '無法連線 {host}（網路逾時或被攔截）',
@@ -372,6 +374,7 @@
             errCatalogInvalid: 'Invalid catalog',
             errSha256Failed: 'SHA256 verification failed',
             errVersionMismatch: 'The remote catalog version does not match the manifest version inside the zip. Mod author: please check, fix, and push the update again.',
+            errRollbackFailed: 'The update failed and the previous version could not be restored. The backup is still kept at: {backup}',
             errHttp404Hint: 'HTTP 404: package not found (the author may have published a new version). Click the “Refresh” button at the top-left or press F5 to restart the game, then update again.',
             sourceLoadFailedHost: 'cannot connect to {host} (connection reset)',
             sourceLoadFailedTimeout: 'cannot connect to {host} (timeout or blocked)',
@@ -504,19 +507,130 @@
         }
     }
 
-    function copyDirRecursive(src, dest) {
-        ensureDir(dest);
-        const entries = fs.readdirSync(src, { withFileTypes: true });
+    function isDirectChildPath(parent, child) {
+        return typeof parent === 'string' && typeof child === 'string' && pathMod.dirname(child) === parent;
+    }
+
+    function writeInstallJournal(journalPath, data) {
+        const tempPath = journalPath + '.tmp';
+        fs.writeFileSync(tempPath, JSON.stringify(data), 'utf8');
+        fs.renameSync(tempPath, journalPath);
+    }
+
+    function createRollbackError(backupPath, cause) {
+        const err = new Error(storeT('errRollbackFailed', { backup: backupPath }));
+        err.preserveTmp = true;
+        if (cause) err.cause = cause;
+        return err;
+    }
+
+    /**
+     * 恢复上次崩溃/强制终止时未完成的安装。
+     * 日志必须在移动旧包前落盘；恢复时以“备份是否存在 + 新包版本是否匹配”判断提交结果。
+     */
+    function recoverInterruptedInstalls() {
+        if (!fs.existsSync(TMP_ROOT)) return;
+        let entries;
+        try {
+            entries = fs.readdirSync(TMP_ROOT, { withFileTypes: true });
+        } catch (e) {
+            logWarn('读取安装临时目录失败:', e && e.message ? e.message : e);
+            return;
+        }
         for (let i = 0; i < entries.length; i++) {
             const ent = entries[i];
-            const from = pathMod.join(src, ent.name);
-            const to = pathMod.join(dest, ent.name);
-            if (ent.isDirectory()) {
-                copyDirRecursive(from, to);
-            } else if (ent.isFile()) {
-                fs.copyFileSync(from, to);
+            if (!ent.isDirectory() || ent.name.indexOf('dl-') !== 0) continue;
+            const tmpDir = pathMod.join(TMP_ROOT, ent.name);
+            const journalPath = pathMod.join(tmpDir, 'install-journal.json');
+            if (!fs.existsSync(journalPath)) continue;
+            try {
+                const journal = JSON.parse(fs.readFileSync(journalPath, 'utf8'));
+                const packageName = String(journal.packageName || '');
+                const finalPkg = String(journal.finalPkg || '');
+                const backupPath = journal.backupPath ? String(journal.backupPath) : null;
+                const expectedVersion = String(journal.expectedVersion || '');
+                const hadOld = journal.hadOld === true;
+                if (!isSafePackageName(packageName) || !expectedVersion || hadOld !== !!backupPath ||
+                    !isDirectChildPath(LOCALMODS_DIR, finalPkg) || pathMod.basename(finalPkg) !== packageName ||
+                    (hadOld && (!isDirectChildPath(LOCALMODS_DIR, backupPath) ||
+                        pathMod.basename(backupPath).indexOf(packageName + '.bak-') !== 0))) {
+                    throw new Error('安装恢复日志路径无效');
+                }
+
+                if (backupPath && fs.existsSync(backupPath)) {
+                    if (fs.existsSync(finalPkg)) {
+                        const installed = readPackageVersionAt(finalPkg);
+                        const cmp = compareVersions(installed.version, expectedVersion);
+                        if (installed.exists && cmp === 0) {
+                            // 新包已提交，旧备份只是尚未清理。
+                            removePathSafe(backupPath);
+                            if (fs.existsSync(backupPath)) throw new Error('旧版本备份删除失败');
+                        } else {
+                            // 新包未提交或版本不符，恢复旧包。
+                            removePathSafe(finalPkg);
+                            if (fs.existsSync(finalPkg)) throw new Error('新版本目录删除失败，无法恢复备份');
+                            fs.renameSync(backupPath, finalPkg);
+                        }
+                    } else {
+                        fs.renameSync(backupPath, finalPkg);
+                    }
+                } else if (hadOld && !fs.existsSync(finalPkg)) {
+                    logWarn('检测到未完成安装，但旧版本备份已不存在:', finalPkg);
+                }
+                removePathSafe(tmpDir);
+            } catch (e) {
+                logWarn('恢复未完成安装失败:', tmpDir, e && e.message ? e.message : e);
             }
         }
+    }
+
+    /**
+     * 暂存包已完成版本校验后，同盘重命名提交；备份只在提交成功后删除。
+     * cleanupState.keepTmp 为 true 时保留日志，供下次启动继续恢复。
+     */
+    function commitStagedPackage(extractedPkg, entry, tmpDir, cleanupState) {
+        ensureDir(LOCALMODS_DIR);
+        const finalPkg = pathMod.join(LOCALMODS_DIR, entry.packageName);
+        const hadOld = fs.existsSync(finalPkg);
+        const backupPath = hadOld
+            ? finalPkg + '.bak-' + Date.now() + '-' + Math.random().toString(16).slice(2)
+            : null;
+        writeInstallJournal(pathMod.join(tmpDir, 'install-journal.json'), {
+            packageName: entry.packageName,
+            finalPkg: finalPkg,
+            backupPath: backupPath,
+            expectedVersion: entry.version,
+            hadOld: hadOld
+        });
+
+        let oldMoved = false;
+        try {
+            if (hadOld) {
+                fs.renameSync(finalPkg, backupPath);
+                oldMoved = true;
+            }
+            fs.renameSync(extractedPkg, finalPkg);
+        } catch (e) {
+            if (oldMoved && backupPath && fs.existsSync(backupPath)) {
+                if (fs.existsSync(finalPkg)) removePathSafe(finalPkg);
+                if (fs.existsSync(finalPkg)) throw createRollbackError(backupPath, e);
+                try {
+                    fs.renameSync(backupPath, finalPkg);
+                } catch (e2) {
+                    throw createRollbackError(backupPath, e2);
+                }
+            }
+            throw e;
+        }
+
+        if (backupPath) {
+            removePathSafe(backupPath);
+            if (fs.existsSync(backupPath)) {
+                cleanupState.keepTmp = true;
+                logWarn('安装已完成，但旧版本备份删除失败:', backupPath);
+            }
+        }
+        return true;
     }
 
     function jobKey(sourceId, modId) {
@@ -803,9 +917,7 @@
         return listRootJsFiles(packageRoot);
     }
 
-    function readLocalPackageVersion(packageName) {
-        if (!isSafePackageName(packageName)) return { exists: false, version: null };
-        const root = pathMod.join(LOCALMODS_DIR, packageName);
+    function readPackageVersionAt(root) {
         if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
             return { exists: false, version: null };
         }
@@ -839,6 +951,19 @@
         } catch (e2) { /* ignore */ }
 
         return { exists: true, version: null };
+    }
+
+    function readLocalPackageVersion(packageName) {
+        if (!isSafePackageName(packageName)) return { exists: false, version: null };
+        return readPackageVersionAt(pathMod.join(LOCALMODS_DIR, packageName));
+    }
+
+    function assertStagedPackageVersion(packageRoot, expectedVersion) {
+        const staged = readPackageVersionAt(packageRoot);
+        const cmp = compareVersions(staged.version, expectedVersion);
+        if (!staged.exists || cmp === null || cmp !== 0) {
+            throw new Error(storeT('errVersionMismatch'));
+        }
     }
 
     function resolveEntryStatus(localInfo, storeVersion) {
@@ -1874,7 +1999,7 @@
         // 大包续传：按 sha256 固定 partial，失败重试可接着下
         const resumeDir = pathMod.join(TMP_ROOT, 'resume');
         const partialPath = pathMod.join(resumeDir, entry.sha256 + '.partial');
-        const zipPath = pathMod.join(tmpDir, 'pack.zip');
+        const cleanupState = { keepTmp: false };
 
         ensureDir(tmpDir);
         ensureDir(extractRoot);
@@ -1923,7 +2048,6 @@
                     removePathSafe(partialPath);
                     throw new Error(storeT('errSha256Failed'));
                 }
-                fs.copyFileSync(partialPath, zipPath);
                 setJob(entry.sourceId, entry.packageName, {
                     status: 'extracting',
                     progress: 100,
@@ -1933,31 +2057,15 @@
                 });
                 const buf = fs.readFileSync(partialPath);
                 const extractedPkg = extractStandardPackage(buf, entry.packageName, extractRoot);
-                ensureDir(LOCALMODS_DIR);
-                const finalPkg = pathMod.join(LOCALMODS_DIR, entry.packageName);
-                const backup = finalPkg + '.bak-' + Date.now();
-                const hadOld = fs.existsSync(finalPkg);
-                if (hadOld) {
-                    removePathSafe(backup);
-                    fs.renameSync(finalPkg, backup);
-                }
                 try {
-                    copyDirRecursive(extractedPkg, finalPkg);
-                    if (hadOld) removePathSafe(backup);
+                    // 必须先校验暂存包，任何版本问题都不能触碰正式目录和旧备份。
+                    assertStagedPackageVersion(extractedPkg, entry.version);
                 } catch (e) {
-                    removePathSafe(finalPkg);
-                    if (hadOld && fs.existsSync(backup)) {
-                        try { fs.renameSync(backup, finalPkg); } catch (e2) { /* ignore */ }
-                    }
+                    removePathSafe(partialPath);
                     throw e;
                 }
+                commitStagedPackage(extractedPkg, entry, tmpDir, cleanupState);
                 removePathSafe(partialPath);
-                // 安装后版本校验：catalog 版本与包内 manifest 不一致（作者打包不规范）→ 作者面向报错
-                const installed = readLocalPackageVersion(entry.packageName);
-                const cmpInstalled = compareVersions(installed.version, entry.version);
-                if (cmpInstalled !== null && cmpInstalled !== 0) {
-                    throw new Error(storeT('errVersionMismatch'));
-                }
                 setJob(entry.sourceId, entry.packageName, {
                     status: 'done',
                     progress: 100,
@@ -1976,10 +2084,10 @@
                 throw err;
             })
             .then(function (ok) {
-                removePathSafe(tmpDir);
+                if (!cleanupState.keepTmp) removePathSafe(tmpDir);
                 return ok;
             }, function (err) {
-                removePathSafe(tmpDir);
+                if (!cleanupState.keepTmp && !(err && err.preserveTmp)) removePathSafe(tmpDir);
                 throw err;
             });
     }
@@ -2926,6 +3034,7 @@
     }
 
     function register() {
+        recoverInterruptedInstalls();
         loadConfig();
         registerStoreEntry();
         console.info('[modStore] Mod store entry registered');
