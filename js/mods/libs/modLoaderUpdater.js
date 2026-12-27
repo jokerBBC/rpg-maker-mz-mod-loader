@@ -1690,6 +1690,7 @@
         ML.registerLogEntry({
             id: 'modLoaderUpdater',
             label: t('entryLabel'),
+            getLabel: function () { return t('entryLabel'); },
             getUpdateCount: function () {
                 try {
                     return hasUpdateAvailable() ? 1 : 0;

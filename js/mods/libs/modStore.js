@@ -3010,6 +3010,7 @@
         ML.registerLogEntry({
             id: 'modStore',
             label: storeT('entryLabel'),
+            getLabel: function () { return storeT('entryLabel'); },
             getUpdateCount: function () {
                 try {
                     return countBadgeNotices();
