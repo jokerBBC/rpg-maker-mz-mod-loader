@@ -39,7 +39,7 @@ AI时代，Mod代码、mod的游戏资源生产已经不是问题，Mod管理器
   - sky（白白）· <https://gitee.com/yhxxy/yhxxy>
   - 🐶作者2.0 · 便利性· <https://atomgit.com/dalapian/dog_author-2.0>
 - **玩家纯 .js 做新角色 / 新副本**：该游戏玩家作者不依赖前置 Mod，用 AI 把新增 / 替换数据与资源的逻辑直接写进 `.js`——新角色如「角色合集」（角色框架 + 23 个角色分包，单入口一键启用），新副本如「地下炼金实验室」「mod副本传送门」「灾厄副本」系列等大型内容 Mod
-- **管理器持续更新无适配问题**：该游戏从 V4.4.6 内核适配验证起，跟随管理器多次在线更新至 V4.6.1，游戏内一直正常使用
+- **管理器持续更新无适配问题**：该游戏从 V4.4.6 内核适配验证起，跟随管理器多次在线更新至 V4.6.2，游戏内一直正常使用
 - Mod 商店仓库实例（AI 搭建 Mod 源的 catalog 发布链路参考，兼容性已实测）：
   - 打怪升级爆装备 Mod 源（旧内核 V4.4.6 管理器适配验证）· <https://gitee.com/Jokerbbc/daguaishengjibaozhuangbeimod>
   - 暗源崛起 Mod 源 · <https://gitee.com/Jokerbbc/dark-abyss-rises-mod>

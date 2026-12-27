@@ -2,12 +2,12 @@
   "schema": 1,
   "id": "modloader-manager",
   "version": "V4.6.2",
-  "publishedAt": "2026-12-27T06:32:44Z",
+  "publishedAt": "2026-12-27T07:15:01Z",
   "changelogPath": "docs/modloader_CHANGELOG.md",
   "files": [
     {
       "path": "ModLoader.js",
-      "sha256": "c937eb7bf75afd7fb680750afa2f808b1392f4c3f5fcbdc40eb8d045c946ee14",
+      "sha256": "4120ca4b5ad57afa7364ce52dadb999cab2b7e421742e7098a5ed3effb907f18",
       "size": 244277
     },
     {
@@ -37,12 +37,12 @@
     },
     {
       "path": "docs/README-en.md",
-      "sha256": "63903e818d19f110e13a8802554adc3c39708516e073a62987040980cafef013",
+      "sha256": "bcdeef867c729220bb50fa9ca1e0406f627681e1ba422d3ad3abe2b3f60dfaff",
       "size": 17901
     },
     {
       "path": "docs/README.md",
-      "sha256": "55fe182a60bec6490401aef72b560e93a0e80e1a13613a92a40104a7bd0573b7",
+      "sha256": "9d8cc7c823db326e18970f3f3d740693fe1ca5848834ee525eb25b09d5390cec",
       "size": 16895
     },
     {
@@ -112,7 +112,7 @@
     },
     {
       "path": "docs/使用手册.md",
-      "sha256": "396b04f3d879fca3f9885655cd1a3c0c2388f0c8d3e6f4178e1925ec231df8b1",
+      "sha256": "0acad6a9071a36f5b867928a7a9f4b01e2a9fc56eff20f57102e57768f62da70",
       "size": 26369
     },
     {

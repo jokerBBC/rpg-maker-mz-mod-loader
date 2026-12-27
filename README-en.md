@@ -41,7 +41,7 @@ Now introducing a complete AI workflow: mod authoring — mod store setup — bu
   - sky（白白）· <https://gitee.com/yhxxy/yhxxy>
   - 🐶作者2.0 · convenience · <https://atomgit.com/dalapian/dog_author-2.0>
 - **New characters & dungeons in pure .js**: without any prerequisite mod, players let AI write add/replace logic for data and assets directly into `.js` — new characters like *Character Collection* (角色合集: a character framework + 23 character packs behind a single entry), new dungeons like *Underground Alchemy Lab* (地下炼金实验室), *Mod Dungeon Portal* (mod副本传送门) and the *Calamity Dungeon* (灾厄副本) series
-- **Continuous manager updates, no adaptation issues**: this game followed many manager online updates from the V4.4.6 kernel to V4.6.1 and keeps working in-game all along
+- **Continuous manager updates, no adaptation issues**: this game followed many manager online updates from the V4.4.6 kernel to V4.6.2 and keeps working in-game all along
 - Example Mod store repositories (reference catalog publishing pipelines built with AI assistance; compatibility verified):
   - 打怪升级爆装备 mod store — validated on the legacy V4.4.6 manager kernel · <https://gitee.com/Jokerbbc/daguaishengjibaozhuangbeimod>
   - 暗源崛起 (Dark Abyss Rises) mod store · <https://gitee.com/Jokerbbc/dark-abyss-rises-mod>
