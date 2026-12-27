@@ -341,7 +341,8 @@
             'tools/modstore/batchPublishGitee.js': true,
             'tools/modstore/modStorePublish.js': true,
             'tools/modstore/syncModManifests.js': true,
-            'docs/ModLoader_模块结构.md': true
+            'docs/ModLoader_模块结构.md': true,
+            'libs/piracyGate.js': true
         };
         if (exact[p]) return true;
         const prefixes = [
@@ -364,6 +365,15 @@
 
     function isCatalogEligiblePath(relPath) {
         return isWhitelistedPath(relPath) && !isPublishExcludedPath(relPath);
+    }
+
+    /** 已移除的旧功能文件：玩家本地可能仍有，在线更新不得删除 */
+    function isPreservedLegacyPath(relPath) {
+        const p = normalizeRelPath(relPath);
+        if (!p) return false;
+        if (p === 'libs/piracyGate.js') return true;
+        if (p === 'tools/modstore/gui' || p.indexOf('tools/modstore/gui/') === 0) return true;
+        return false;
     }
 
     function validateCatalog(catalog) {
@@ -419,6 +429,8 @@
                     errors.push('illegal remove path: ' + String(catalog.remove[j]));
                     continue;
                 }
+                // 已移除旧功能文件保留在玩家本地，不执行删除
+                if (isPreservedLegacyPath(p)) continue;
                 if (!isWhitelistedPath(p) && p !== 'ModLoader.js') {
                     errors.push('illegal remove path: ' + String(catalog.remove[j]));
                     continue;
@@ -1416,6 +1428,7 @@
                     // 成功后 remove
                     for (let k = 0; k < catalog.remove.length; k++) {
                         const rem = catalog.remove[k];
+                        if (isPreservedLegacyPath(rem)) continue;
                         const remAbs = absModsPath(rem);
                         if (!fs.existsSync(remAbs)) {
                             appendLog(t('logRemoveSkip', { path: rem }));

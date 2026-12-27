@@ -12,6 +12,7 @@
 
 - **移除**：Mod 商店发布 GUI（`tools/modstore/gui/`）及相关文档入口；发布统一走 AI 代办 / 脚本调用 `modStorePublishCore.js`，不再在本地保存访问令牌
 - **移除**：反盗版扩展 `libs/piracyGate.js` 及 `registerManagerGate` 接口；不再检测或拦截非 Steam 环境，需要反盗版的游戏作者自行在游戏内实现
+- **兼容**：管理器在线更新不删除玩家本地已有的旧发布 GUI（`tools/modstore/gui/`）与 `libs/piracyGate.js`；项目清理只移除仓库内文件
 
 ### 界面自适应
 
