@@ -222,18 +222,12 @@ js/mods/
 │   ├── marked.min.js               # Markdown rendering
 │   ├── modStore.js                 # Mod store
 │   ├── modLoaderUpdater.js         # Manager self-update
-│   ├── modConfigPresets.js         # Config presets
-│   └── piracyGate.js               # Piracy gate
+│   └── modConfigPresets.js         # Config presets
 └── tools/                          # Author-facing tools (delivered via online update; players who keep "skip author tools" checked never download them)
     ├── modstore/                   # Mod store publishing workflow (AI-assisted setup)
     │   ├── README.md               #   Publishing workflow guide: whitelist/blacklist, dry-run checks, one-click push
     │   ├── modStorePublishCore.js  #   Core packaging lib: zip + sha256 + catalog entries
-    │   ├── modstore-catalog.template.json  # catalog template
-    │   └── gui/                    #   Graphical packaging tool (browser UI)
-    │       ├── README.md
-    │       ├── server.js / start-gui.bat / 启动Mod打包工具.bat
-    │       ├── folderDialog.js / gitRemote.js / pick-folder.ps1
-    │       └── public/             #   frontend (index.html / app.js / app.css)
+    │   └── modstore-catalog.template.json  # catalog template
     └── modpack/                    # Mod manager bundle build workflow (AI-assisted)
         ├── README.md               #   Build guide: interview checklist → bundle_config → dry-run → build & distribute
         ├── bundle_config.example.json  # Build config template (bundled mods / store sources / output names)
@@ -276,7 +270,6 @@ Sample packages: `_localmods/TestMDL-V2` (data), `_localmods/TestMRL-V2` (resour
 | [使用手册.md](js/mods/docs/使用手册.md) | Full guide for game authors / players / mod authors |
 | [modloader_CHANGELOG.md](js/mods/docs/modloader_CHANGELOG.md) | ModLoader changelog |
 | [mod商店拓展.md](js/mods/docs/mod商店拓展.md) | Mod store design & test |
-| [tools/modstore/gui/README.md](js/mods/tools/modstore/gui/README.md) | Author packaging GUI & catalog publishing |
 | [Mod store publishing workflow · AI assistant guide](js/mods/tools/modstore/README.md) | AI-assisted Mod store setup: whitelist/blacklist governance, dry-run checks, one-click push |
 | [Bundle build guide · AI assistant](js/mods/tools/modpack/README.md) | AI-assisted Mod manager bundle creation for any RMMZ game: interview checklist, bundle_config, build & distribute |
 

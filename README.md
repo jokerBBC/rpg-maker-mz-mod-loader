@@ -220,18 +220,12 @@ js/mods/
 │   ├── marked.min.js               # Markdown 渲染
 │   ├── modStore.js                 # Mod 商店
 │   ├── modLoaderUpdater.js         # 管理器在线更新
-│   ├── modConfigPresets.js         # 配置预设
-│   └── piracyGate.js               # 盗版检测闸门
+│   └── modConfigPresets.js         # 配置预设
 └── tools/                          # 作者向工具（随在线更新分发；玩家默认勾选「不更新作者工具」不下载）
     ├── modstore/                   # Mod 商店发布工作流（AI 代办搭建）
     │   ├── README.md               #   发布工作流指南：白名单/黑名单、干跑检查、一键推送
     │   ├── modStorePublishCore.js  #   核心打包库：zip + sha256 + catalog 条目
-    │   ├── modstore-catalog.template.json  # catalog 模板
-    │   └── gui/                    #   图形打包工具（浏览器界面）
-    │       ├── README.md
-    │       ├── server.js / start-gui.bat / 启动Mod打包工具.bat
-    │       ├── folderDialog.js / gitRemote.js / pick-folder.ps1
-    │       └── public/             #   前端（index.html / app.js / app.css）
+    │   └── modstore-catalog.template.json  # catalog 模板
     └── modpack/                    # Mod管理器整合包 制作工作流（AI 代办构筑）
         ├── README.md               #   构筑指南：询问清单 → bundle_config → 干跑核对 → 构筑分发
         ├── bundle_config.example.json  # 构筑配置模板（入包 Mod / 商店源 / 产物命名）
@@ -274,7 +268,6 @@ Steam 工坊订阅包（与 `_localmods` 同布局，脚本在包根）：
 | [使用手册.md](js/mods/docs/使用手册.md) | 游戏制作者 / 玩家 / Mod 作者完整指南 |
 | [modloader_CHANGELOG.md](js/mods/docs/modloader_CHANGELOG.md) | ModLoader 更新日志 |
 | [mod商店拓展.md](js/mods/docs/mod商店拓展.md) | Mod 商店设计与测试 |
-| [tools/modstore/gui/README.md](js/mods/tools/modstore/gui/README.md) | 作者打包 GUI 与 catalog 发布 |
 | [Mod 商店发布工作流 · AI 代办搭建指南](js/mods/tools/modstore/README.md) | AI 代办搭建 Mod 商店源：白名单/黑名单治理、干跑检查、一键推送 |
 | [整合包构筑指南 · AI 代办搭建](js/mods/tools/modpack/README.md) | AI 代办制作各 RMMZ 游戏的 Mod 管理器整合包：询问清单、bundle_config、构筑与分发 |
 

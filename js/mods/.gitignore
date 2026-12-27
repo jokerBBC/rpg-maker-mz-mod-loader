@@ -5,6 +5,5 @@ config/test-config.json
 mod_config.json
 _workshop/
 
-# Mod 商店 GUI 本地数据与输出
-tools/modstore/gui/user-data/
+# Mod 商店本地输出
 tools/modstore/dist/

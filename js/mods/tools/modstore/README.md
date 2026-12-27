@@ -135,7 +135,7 @@ js/mods/
 
 ### 5.1 批量发布脚本（自建层，推荐）
 
-本目录分发的是**核心打包库与图形界面**；「白名单 + 黑名单 + 批量 + 一键推送」是推荐自建的调度层。让 AI 按以下契约实现 `tools/modstore/batchPublishGitee.js`：
+本目录分发的是**核心打包库**；「白名单 + 黑名单 + 批量 + 一键推送」是推荐自建的调度层。让 AI 按以下契约实现 `tools/modstore/batchPublishGitee.js`：
 
 1. 读 `publish-whitelist.json`，校验字段合法；
 2. 用 `blacklist` 过滤 `packages`，命中即在日志打印「黑名单剔除」；
@@ -154,9 +154,9 @@ node tools/modstore/batchPublishGitee.js
 node tools/modstore/batchPublishGitee.js --push
 ```
 
-### 5.2 单包 / 图形界面
+### 5.2 单包 / 自建脚本
 
-- 图形版（不会命令行的作者）：双击 `tools/modstore/gui/启动Mod打包工具.bat`，浏览器里勾选打包、生成 catalog、推送远程仓库，详见 [`gui/README.md`](gui/README.md)。
+- 单包打包可直接调用 `modStorePublishCore.js`（zip + sha256 + catalog 条目）；批量发布按 §5.1 的契约自建脚本或让 AI 代办。
 - 商店功能本身的设计见 [`../docs/mod商店拓展.md`](../docs/mod商店拓展.md)。
 
 ### 5.3 推送后
@@ -202,9 +202,8 @@ node tools/modstore/batchPublishGitee.js --push
 
 | 文件 | 说明 |
 |------|------|
-| `modStorePublishCore.js` | 核心打包库：zip + sha256 + catalog 条目，图形界面与自建脚本都调它 |
+| `modStorePublishCore.js` | 核心打包库：zip + sha256 + catalog 条目，供 AI / 自建脚本调用 |
 | `modstore-catalog.template.json` | catalog 模板 |
-| `gui/` | 图形打包工具（浏览器界面），见 [`gui/README.md`](gui/README.md) |
 | `README.md` | 本文件 |
 
 自建的调度层（`publish-whitelist.json`、`batchPublishGitee.js` 等）按 §3、§5.1 的契约实现即可，不必与本仓库保持一致——那是你的发布治理，不是工具本身。

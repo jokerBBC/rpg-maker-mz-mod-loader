@@ -79,7 +79,7 @@
             btnChecking: '检查中…',
             btnUpdating: '更新中…',
             disableUpdates: '禁用管理器更新',
-            excludeAuthorTools: '在线更新时不更新作者工具（勾选后无法获取：Mod 商店打包 GUI、catalog 发布、Mod 商店工作流搭建文档等 · tools/modstore/；Mod管理器整合包 制作工作流 · tools/modpack/）',
+            excludeAuthorTools: '在线更新时不更新作者工具（勾选后无法获取：Mod 商店打包脚本、catalog 发布、Mod 商店工作流搭建文档等 · tools/modstore/；Mod管理器整合包 制作工作流 · tools/modpack/）',
             excludeDocsExceptChangelog: '在线更新时不更新文档（勾选后无法获取Mod制作使用指南等文档，仅保留管理器更新日志 · docs/）',
             logTitle: '升级过程',
             logEmpty: '点击「检查更新」开始。',
@@ -142,7 +142,7 @@
             btnChecking: '檢查中…',
             btnUpdating: '更新中…',
             disableUpdates: '停用管理器更新',
-            excludeAuthorTools: '線上更新時不更新作者工具（勾選後無法取得：Mod 商店打包 GUI、catalog 發布、Mod 商店工作流搭建文件等 · tools/modstore/；Mod管理器整合包 製作工作流 · tools/modpack/）',
+            excludeAuthorTools: '線上更新時不更新作者工具（勾選後無法取得：Mod 商店打包腳本、catalog 發布、Mod 商店工作流搭建文件等 · tools/modstore/；Mod管理器整合包 製作工作流 · tools/modpack/）',
             excludeDocsExceptChangelog: '線上更新時不更新文件（勾選後無法取得 Mod 製作使用指南等文件，僅保留管理器更新記錄 · docs/）',
             logTitle: '升級過程',
             logEmpty: '點擊「檢查更新」開始。',
@@ -205,7 +205,7 @@
             btnChecking: 'Checking…',
             btnUpdating: 'Updating…',
             disableUpdates: 'Disable manager updates',
-            excludeAuthorTools: 'Skip author tools in online updates (when checked you will not receive: Mod store pack GUI, catalog publish, mod store workflow docs, etc. · tools/modstore/; Mod manager bundle build workflow · tools/modpack/)',
+            excludeAuthorTools: 'Skip author tools in online updates (when checked you will not receive: Mod store packaging scripts, catalog publish, mod store workflow docs, etc. · tools/modstore/; Mod manager bundle build workflow · tools/modpack/)',
             excludeDocsExceptChangelog: 'Skip docs in online updates (when checked you will not receive mod making/usage guides, etc.; only the manager changelog is kept · docs/)',
             logTitle: 'Update log',
             logEmpty: 'Click “Check for updates” to start.',
@@ -341,8 +341,7 @@
             'tools/modstore/batchPublishGitee.js': true,
             'tools/modstore/modStorePublish.js': true,
             'tools/modstore/syncModManifests.js': true,
-            'docs/ModLoader_模块结构.md': true,
-            'libs/piracyGate.js': true
+            'docs/ModLoader_模块结构.md': true
         };
         if (exact[p]) return true;
         const prefixes = [
@@ -1084,7 +1083,7 @@
         refreshChrome();
     }
 
-    /** 作者侧工具（Mod 商店打包 GUI / catalog 发布 / 整合包构筑脚本与指南）；不含 tools/ 下其它目录 */
+    /** 作者侧工具（Mod 商店打包脚本 / catalog 发布 / 整合包构筑脚本与指南）；不含 tools/ 下其它目录 */
     function isAuthorToolPath(relPath) {
         const p = normalizeRelPath(relPath);
         return p.indexOf('tools/modstore/') === 0 || p.indexOf('tools/modpack/') === 0;

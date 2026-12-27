@@ -49,7 +49,7 @@
 - 改工坊订阅 / 扫描逻辑
 - 原生主列表角标、详情页「一键更新」（需额外 API）
 - 装完后同步主列表：管理器主界面已有「**刷新列表**」，无需额外 `refreshMods` API
-- 玩家/作者长文档见 [`使用手册.md`](使用手册.md)，作者打包见 [`tools/modstore/gui/README.md`](../../tools/modstore/gui/README.md)
+- 玩家/作者长文档见 [`使用手册.md`](使用手册.md)，作者打包见 [`tools/modstore/README.md`](../../tools/modstore/README.md)
 - 自动剥除 zip 根目录、扁平 zip 兼容（**只认标准一层包目录**，见 §7.1）
 
 ---
@@ -294,12 +294,12 @@
 ### 文档
 
 - [`使用手册.md`](使用手册.md) 商店章节（制作者 / 玩家 / 作者）
-- 作者打包：[`tools/modstore/gui/README.md`](../../tools/modstore/gui/README.md)
+- 作者打包：[`tools/modstore/README.md`](../../tools/modstore/README.md)
 - [`README.md`](README.md) / [`README-en.md`](README-en.md) 功能与结构树
 
 ### catalog 字段清理（2026-08-23）
 
-- 废弃 catalog 条目 `title`：商店 UI、打包 GUI 均只展示 `packageName`
+- 废弃 catalog 条目 `title`：商店 UI、发布工具均只展示 `packageName`
 - 发布核心 `modStorePublishCore.js`：`upsertCatalogEntry` 不再保留 `title`；`stripDeprecatedCatalogFields` 写入前剔除
 - 作者远程 catalog（Gitee）已全量去掉 `title`；增量发布不会带回该字段
 - 运行时 `modStore.js` 解析 catalog 时不再读取 `title`（兼容旧远程 catalog 亦忽略）

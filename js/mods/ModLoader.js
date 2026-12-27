@@ -1182,7 +1182,7 @@
     // ----------------------------------------------------------------
     // 含：6.1 共享工具（6.1.1 wheel · 6.1.2 校验/bind* 留主文件；类型/DB 工具 → modloader/paramTypeKit.js） ·
     //     6.2 CSS 样式 · 6.3 DOM UI 主面板 · 6.4 参数编辑器 · 6.5 标题按钮 ·
-    //     6.6 键盘快捷键 · 6.7 初始化 · 6.8 扩展 API（冲突日志 / ManagerGate / libs）
+    //     6.6 键盘快捷键 · 6.7 初始化 · 6.8 扩展 API（冲突日志 / libs）
     // 体积最大；拆文件时注意 6.1 被模块 4/5 共用，不可当作纯 UI 搬走。
     // ================================================================
 
@@ -1825,8 +1825,6 @@
      * 显示模组管理器
      */
     function showModManager() {
-        if (!runManagerGates()) return;
-
         ensureModLoaderConfigFile();
         const mlConfig = loadModLoaderConfig();
         invalidateWorkshopConfigCache();
@@ -5386,7 +5384,7 @@
     if (!_languageConfigs[_currentLanguage]) {
         _currentLanguage = 'zh_CN';
     }
-    // 启动即写好 UI 尺度变量：标题画面按钮、piracyGate 确认框等不经过「打开管理器」流程
+    // 启动即写好 UI 尺度变量：标题画面按钮等不经过「打开管理器」流程
     _uiFontLevel = uiScale.normalizeFontLevel(initMlConfig.ml_ui_font_level);
     applyUiMetrics();
     window.addEventListener('resize', scheduleUiMetrics);
@@ -5406,13 +5404,12 @@
         setupTitleButton();
     });
 
-    // ---- 6.8 扩展 API（冲突日志 / ManagerGate / libs；导出 window.ModLoader）----
+    // ---- 6.8 扩展 API（冲突日志 / libs；导出 window.ModLoader）----
     // 须在 loadLibsExtensions 与任何同步加载的 Mod 注册之前完成赋值。
     // 当前安全顺序：6.7 只 defer 加载 → 本小节先导出 → 再扫 libs → 事件循环后再跑 Mod。
 
 
     const _logEntries = [];  // { id, label, getConflictCount, getUpdateCount, render }
-    const _managerGates = [];
 
     /**
      * 供前置 Mod 注册冲突日志入口（设置菜单项 + 面板内容渲染）
@@ -5450,31 +5447,6 @@
         log(2, 'Registered log entry:', normalized.id, normalized.label);
         _refreshSettingsLogMenu();
         _refreshConflictBadge();
-    }
-
-    /**
-     * 注册管理器打开闸门。任一 gate 返回 false 则阻止打开管理器。
-     * libs 扩展 / 游戏作者脚本通过此接口挂载，无需改管理器本体接线。
-     * @param {function(): boolean} handler
-     */
-    function registerManagerGate(handler) {
-        if (typeof handler !== 'function') {
-            log(1, 'registerManagerGate: handler must be a function');
-            return;
-        }
-        _managerGates.push(handler);
-        log(3, 'Registered manager gate, total:', _managerGates.length);
-    }
-
-    function runManagerGates() {
-        for (let i = 0; i < _managerGates.length; i++) {
-            try {
-                if (_managerGates[i]() === false) return false;
-            } catch (e) {
-                log(1, 'manager gate error:', e && e.message ? e.message : e);
-            }
-        }
-        return true;
     }
 
     /**
@@ -5664,7 +5636,6 @@
         version: VERSION,
         t: t,
         registerLogEntry: registerLogEntry,
-        registerManagerGate: registerManagerGate,
         refreshConflictLog: _refreshConflictBadge,
         showConfirmDialog: showConfirmDialog,
         hideConfirmDialog: hideConfirmDialog,

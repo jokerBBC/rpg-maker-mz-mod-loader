@@ -1,5 +1,5 @@
 /**
- * Mod 商店发布核心（CLI / GUI 共用）
+ * Mod 商店发布核心（供 AI / 自建脚本调用）
  */
 'use strict';
 

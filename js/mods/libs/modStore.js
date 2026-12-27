@@ -35,13 +35,13 @@
     const STORE_I18N_PACKS = {
         zh_CN: {
             entryLabel: 'Mod 商店',
-            btnSubscribeManage: '订阅管理',
+            btnSubscribeManage: '商店设置',
             btnRefresh: '刷新',
             btnRefreshing: '刷新中…',
             btnUpdateAll: '更新已安装（{n}）',
             btnClearNew: '一键消除新增Mod通知（{n}）',
             btnBack: '← 返回',
-            btnSaveMax: '保存上限',
+            btnSaveSettings: '保存设置',
             btnAddSource: '添加来源',
             btnDelete: '删除',
             btnOk: '知道了',
@@ -78,7 +78,7 @@
             badgeMultiSource: '多源',
             badgeNewTitle: '点击后消除绿色气泡通知计数，不再打扰',
             badgeNewLabel: 'New(点击消除)',
-            emptyNoSources: '尚未订阅任何来源。<br>点击「订阅管理」添加 catalog URL。',
+            emptyNoSources: '尚未订阅任何来源。<br>点击「商店设置」添加 catalog URL。',
             emptyClickRefresh: '点击「刷新」拉取订阅目录。',
             emptyAllSourcesFailed: '所有已启用来源均加载失败。',
             emptyNoMods: '当前来源没有可显示的 Mod。',
@@ -87,6 +87,13 @@
             sourceLoadFailed: '来源「{name}」加载失败：{error}',
             sourceUnknownError: '未知错误',
             settingsTitle: '下载设置',
+            settingsTabBasic: '基础设置',
+            settingsTabSources: '订阅管理',
+            settingsUpdateTitle: '更新检查',
+            settingsAutoPullLabel: '进入游戏时自动拉取更新信息',
+            settingsAutoPullHint: '默认开启。开启后，每次进入游戏会在后台拉取订阅源的更新信息；关闭后，打开商店或手动点击「刷新」时才拉取。',
+            addSourceTitle: '添加新订阅源',
+            sourcesListTitle: '已订阅来源',
             settingsMaxMbLabel: '单包体积上限（MB）',
             settingsMaxMbHint: '默认 100MB。超过此大小的 Mod 将中止下载（可调低做拦截测试）。',
             formDisplayName: '显示名',
@@ -100,7 +107,7 @@
             dialogNotice: '提示',
             unnamedSource: '未命名来源',
             alertMaxMbRange: '请输入 1～2048 之间的整数（MB）',
-            alertMaxMbSaved: '已保存下载体积上限',
+            alertSettingsSaved: '设置已保存',
             alertCatalogRequired: '请填写 Catalog URL',
             alertCatalogHttps: '仅允许 https Catalog URL',
             alertMultiSourcePick: '存在多源可更新 Mod，请逐条选择要使用的来源',
@@ -141,18 +148,18 @@
             errTimeoutHint: '网络太慢或对方没响应，稍后再试；大包建议换网络；或使用 AI Agent 帮你查看网络问题。',
             errHttp403Hint: '{host} 暂时拒绝请求（多为限流、仓库被屏蔽或封号等），等几分钟再试。',
             errSha256Hint: '下载内容不完整或被网络改写，已丢弃；重试一次，仍失败请联系作者。',
-            errSizeLimitHint: '包超过商店上限，请手动下载安装；或在「订阅管理」里调高「单包体积上限（MB）」。',
+            errSizeLimitHint: '包超过商店上限，请手动下载安装；或在「商店设置」→「基础设置」里调高「单包体积上限（MB）」。',
             emptyAllSourcesFailedHint: '无法访问 Mod 源地址（{host}）。已自动换两种连接方式仍失败，通常是宽带运营商拦截了这个下载域名（部分线路常见）。可以：① 换手机热点后点「刷新」；② 或使用 AI Agent 帮你排查网络问题。'
         },
         zh_TW: {
             entryLabel: 'Mod 商店',
-            btnSubscribeManage: '訂閱管理',
+            btnSubscribeManage: '商店設定',
             btnRefresh: '重新整理',
             btnRefreshing: '重新整理中…',
             btnUpdateAll: '更新已安裝（{n}）',
             btnClearNew: '一鍵消除新增Mod通知（{n}）',
             btnBack: '← 返回',
-            btnSaveMax: '儲存上限',
+            btnSaveSettings: '儲存設定',
             btnAddSource: '新增來源',
             btnDelete: '刪除',
             btnOk: '知道了',
@@ -189,7 +196,7 @@
             badgeMultiSource: '多源',
             badgeNewTitle: '點擊後消除綠色氣泡通知計數，不再打擾',
             badgeNewLabel: 'New(點擊消除)',
-            emptyNoSources: '尚未訂閱任何來源。<br>點擊「訂閱管理」新增 catalog URL。',
+            emptyNoSources: '尚未訂閱任何來源。<br>點擊「商店設定」新增 catalog URL。',
             emptyClickRefresh: '點擊「重新整理」拉取訂閱目錄。',
             emptyAllSourcesFailed: '所有已啟用來源均載入失敗。',
             emptyNoMods: '目前來源沒有可顯示的 Mod。',
@@ -198,6 +205,13 @@
             sourceLoadFailed: '來源「{name}」載入失敗：{error}',
             sourceUnknownError: '未知錯誤',
             settingsTitle: '下載設定',
+            settingsTabBasic: '基礎設定',
+            settingsTabSources: '訂閱管理',
+            settingsUpdateTitle: '更新檢查',
+            settingsAutoPullLabel: '進入遊戲時自動拉取更新資訊',
+            settingsAutoPullHint: '預設開啟。開啟後，每次進入遊戲會在背景拉取訂閱源的更新資訊；關閉後，開啟商店或手動點擊「重新整理」時才拉取。',
+            addSourceTitle: '新增訂閱源',
+            sourcesListTitle: '已訂閱來源',
             settingsMaxMbLabel: '單包體積上限（MB）',
             settingsMaxMbHint: '預設 100MB。超過此大小的 Mod 將中止下載（可調低做攔截測試）。',
             formDisplayName: '顯示名',
@@ -211,7 +225,7 @@
             dialogNotice: '提示',
             unnamedSource: '未命名來源',
             alertMaxMbRange: '請輸入 1～2048 之間的整數（MB）',
-            alertMaxMbSaved: '已儲存下載體積上限',
+            alertSettingsSaved: '設定已儲存',
             alertCatalogRequired: '請填寫 Catalog URL',
             alertCatalogHttps: '僅允許 https Catalog URL',
             alertMultiSourcePick: '存在多源可更新 Mod，請逐條選擇要使用的來源',
@@ -252,18 +266,18 @@
             errTimeoutHint: '網路太慢或對方無回應，稍後再試；大包建議換網路；或使用 AI Agent 幫你查看網路問題。',
             errHttp403Hint: '{host} 暫時拒絕請求（多為限流、倉庫被屏蔽或封號等），等幾分鐘再試。',
             errSha256Hint: '下載內容不完整或被網路改寫，已丟棄；重試一次，仍失敗請聯絡作者。',
-            errSizeLimitHint: '包超過商店上限，請手動下載安裝；或在「訂閱管理」裡調高「單包體積上限（MB）」。',
+            errSizeLimitHint: '包超過商店上限，請手動下載安裝；或在「商店設定」→「基礎設定」裡調高「單包體積上限（MB）」。',
             emptyAllSourcesFailedHint: '無法存取 Mod 源位址（{host}）。已自動換兩種連線方式仍失敗，通常是寬頻業者攔截了這個下載網域（部分線路常見）。可以：① 換手機熱點後點「重新整理」；② 或使用 AI Agent 幫你排查網路問題。'
         },
         en: {
             entryLabel: 'Mod Store',
-            btnSubscribeManage: 'Subscriptions',
+            btnSubscribeManage: 'Store settings',
             btnRefresh: 'Refresh',
             btnRefreshing: 'Refreshing…',
             btnUpdateAll: 'Update installed ({n})',
             btnClearNew: 'Clear new-mod notices ({n})',
             btnBack: '← Back',
-            btnSaveMax: 'Save limit',
+            btnSaveSettings: 'Save settings',
             btnAddSource: 'Add source',
             btnDelete: 'Delete',
             btnOk: 'OK',
@@ -300,7 +314,7 @@
             badgeMultiSource: 'Multi',
             badgeNewTitle: 'Click to dismiss this new-mod notification',
             badgeNewLabel: 'New(click to dismiss)',
-            emptyNoSources: 'No sources subscribed.<br>Open Subscriptions to add a catalog URL.',
+            emptyNoSources: 'No sources subscribed.<br>Open Store settings to add a catalog URL.',
             emptyClickRefresh: 'Click Refresh to fetch catalogs.',
             emptyAllSourcesFailed: 'All enabled sources failed to load.',
             emptyNoMods: 'No mods to show for this source.',
@@ -309,6 +323,13 @@
             sourceLoadFailed: 'Source「{name}」failed: {error}',
             sourceUnknownError: 'Unknown error',
             settingsTitle: 'Download settings',
+            settingsTabBasic: 'Basic settings',
+            settingsTabSources: 'Subscriptions',
+            settingsUpdateTitle: 'Update checks',
+            settingsAutoPullLabel: 'Auto-fetch update info on game launch',
+            settingsAutoPullHint: 'On by default. When enabled, subscribed sources are fetched in the background each time the game starts; when disabled, they are fetched only when you open the store or click Refresh manually.',
+            addSourceTitle: 'Add subscription source',
+            sourcesListTitle: 'Subscribed sources',
             settingsMaxMbLabel: 'Max package size (MB)',
             settingsMaxMbHint: 'Default 100MB. Downloads above this size are aborted (lower for testing).',
             formDisplayName: 'Display name',
@@ -322,7 +343,7 @@
             dialogNotice: 'Notice',
             unnamedSource: 'Unnamed source',
             alertMaxMbRange: 'Enter an integer between 1 and 2048 (MB)',
-            alertMaxMbSaved: 'Download size limit saved',
+            alertSettingsSaved: 'Settings saved',
             alertCatalogRequired: 'Please enter a Catalog URL',
             alertCatalogHttps: 'HTTPS Catalog URL only',
             alertMultiSourcePick: 'Multi-source updates available; pick a source for each mod',
@@ -363,7 +384,7 @@
             errTimeoutHint: 'The network is slow or the server is not responding. Try again later; for large packages switch networks; or ask an AI agent to check your network.',
             errHttp403Hint: '{host} refused the request (rate limit, blocked repository or suspended account). Wait a few minutes and retry.',
             errSha256Hint: 'The download was incomplete or modified in transit and was discarded. Retry once; if it keeps failing, contact the author.',
-            errSizeLimitHint: 'The package exceeds the store limit. Download it manually, or raise “Max package size (MB)” in Subscriptions.',
+            errSizeLimitHint: 'The package exceeds the store limit. Download it manually, or raise “Max package size (MB)” in Store settings → Basic settings.',
             emptyAllSourcesFailedHint: 'Cannot reach the mod source ({host}). Two connection methods were tried and both failed — usually the broadband provider is blocking this download domain (common on some lines). Try: ① switch to a phone hotspot and tap Refresh; ② ask an AI agent to help diagnose your network.'
         }
     };
@@ -439,6 +460,7 @@
     let _activeStatusFilter = 'all'; // all | update | new | missing
     let _statusFilterPinnedByUser = false;
     let _viewMode = 'list'; // list | sources
+    let _settingsTab = 'basic'; // basic | sources（设置页左侧分栏）
     let _panelRoot = null;
     let _listScrollTop = 0;
     const _jobState = {}; // key: sourceId::modId -> { status, progress, error }
@@ -569,6 +591,7 @@
     function defaultConfig() {
         return {
             maxDownloadBytes: DEFAULT_MAX_BYTES,
+            autoPullUpdates: true,
             sources: [],
             suppressInstallHint: false,
             seenMods: {}
@@ -602,6 +625,7 @@
         const max = Number(raw.maxDownloadBytes);
         if (isFinite(max) && max > 0) cfg.maxDownloadBytes = Math.floor(max);
         cfg.suppressInstallHint = !!raw.suppressInstallHint;
+        cfg.autoPullUpdates = raw.autoPullUpdates !== false;
         cfg.seenMods = normalizeSeenMods(raw.seenMods);
         cfg.sources = [];
         if (Array.isArray(raw.sources)) {
@@ -2162,6 +2186,12 @@
             '.ml-store-status-tab.is-active .ml-store-tab-count:not(.is-zero){opacity:1;}',
             '.ml-store-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 calc(8 * var(--ml-u, 1px));}',
             '.ml-store-sources-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;}',
+            '.ml-store-settings-layout{display:flex;flex:1;min-height:0;gap:calc(12 * var(--ml-u, 1px));padding:0 calc(16 * var(--ml-u, 1px)) calc(12 * var(--ml-u, 1px));box-sizing:border-box;}',
+            '.ml-store-settings-nav{width:calc(160 * var(--ml-u, 1px));flex-shrink:0;display:flex;flex-direction:column;gap:calc(6 * var(--ml-u, 1px));padding-right:calc(12 * var(--ml-u, 1px));border-right:1px solid var(--ml-border,rgba(255,255,255,.08));box-sizing:border-box;}',
+            '.ml-store-settings-nav-btn{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--ml-text-secondary,#9a9ab0);border-radius:calc(6 * var(--ml-u, 1px));padding:calc(8 * var(--ml-u, 1px)) calc(12 * var(--ml-u, 1px));cursor:pointer;font-size:calc(13 * var(--ml-u, 1px));}',
+            '.ml-store-settings-nav-btn:hover{background:var(--ml-bg-hover,rgba(255,255,255,.06));}',
+            '.ml-store-settings-nav-btn.is-active{background:var(--ml-bg-active,rgba(74,158,255,.12));border-color:var(--ml-accent,#4a9eff);color:var(--ml-accent,#4a9eff);font-weight:600;}',
+            '.ml-store-settings-content{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:calc(4 * var(--ml-u, 1px));}',
             '.ml-store-empty{padding:calc(28 * var(--ml-u, 1px)) calc(16 * var(--ml-u, 1px));text-align:center;color:var(--ml-text-muted,#666680);font-size:calc(13 * var(--ml-u, 1px));line-height:1.6;}',
             '.ml-store-form-hint{margin:calc(2 * var(--ml-u, 1px)) 0 calc(10 * var(--ml-u, 1px));padding:calc(9 * var(--ml-u, 1px)) calc(11 * var(--ml-u, 1px));border-radius:calc(8 * var(--ml-u, 1px));background:rgba(255,167,38,.10);border:1px solid rgba(255,167,38,.38);color:var(--ml-text-secondary,#9a9ab0);font-size:calc(12 * var(--ml-u, 1px));line-height:1.6;}',
             '.ml-store-item{margin:0 calc(8 * var(--ml-u, 1px)) calc(8 * var(--ml-u, 1px));padding:calc(10 * var(--ml-u, 1px)) calc(12 * var(--ml-u, 1px));border:1px solid var(--ml-border,rgba(255,255,255,.08));border-radius:calc(8 * var(--ml-u, 1px));background:var(--ml-bg-secondary,rgba(28,28,48,.95));cursor:default;}',
@@ -2178,7 +2208,11 @@
             '.ml-store-clear-new-btn:disabled{opacity:.5;cursor:not-allowed;}',
             '.ml-store-error{color:var(--ml-danger,#ef5350);}',
             '.ml-store-src-err{margin:0 calc(16 * var(--ml-u, 1px)) calc(8 * var(--ml-u, 1px));padding:calc(8 * var(--ml-u, 1px)) calc(10 * var(--ml-u, 1px));border-radius:calc(6 * var(--ml-u, 1px));background:var(--ml-danger-bg,rgba(239,83,80,.15));color:var(--ml-danger,#ef5350);font-size:calc(12 * var(--ml-u, 1px));}',
-            '.ml-store-sources{padding:0 calc(16 * var(--ml-u, 1px)) calc(12 * var(--ml-u, 1px));}',
+            '.ml-store-sources{padding:0;}',
+            '.ml-store-settings-actions{margin-top:calc(2 * var(--ml-u, 1px));}',
+            '.ml-store-check-label{display:flex;align-items:center;gap:calc(6 * var(--ml-u, 1px));font-size:calc(12 * var(--ml-u, 1px));color:var(--ml-text-primary,#e8e8ec);cursor:pointer;user-select:none;}',
+            '.ml-store-check-label input{width:auto;margin:0;}',
+            '.ml-store-add-form{margin-top:0;padding:0;border:none;}',
             '.ml-store-settings-block{padding:calc(10 * var(--ml-u, 1px)) calc(12 * var(--ml-u, 1px));margin-bottom:calc(10 * var(--ml-u, 1px));border:1px solid var(--ml-border,rgba(255,255,255,.08));border-radius:calc(8 * var(--ml-u, 1px));}',
             '.ml-store-settings-title{font-size:calc(13 * var(--ml-u, 1px));font-weight:600;margin-bottom:calc(8 * var(--ml-u, 1px));}',
             '.ml-store-settings-hint{font-size:calc(11 * var(--ml-u, 1px));color:var(--ml-text-muted,#666680);margin:calc(6 * var(--ml-u, 1px)) 0 calc(8 * var(--ml-u, 1px));line-height:1.5;}',
@@ -2526,9 +2560,9 @@
         return html;
     }
 
-    function applyMaxDownloadMbInput(root) {
+    function applyBasicSettings(root) {
         const el = root.querySelector('.ml-store-max-mb');
-        if (!el) return;
+        if (!el) return false;
         let mb = parseInt(el.value, 10);
         if (!isFinite(mb) || mb < 1) {
             alertStore(storeT('alertMaxMbRange'));
@@ -2536,15 +2570,26 @@
         }
         if (mb > 2048) mb = 2048;
         const cfg = getConfig();
+        const prevAutoPull = cfg.autoPullUpdates !== false;
         cfg.maxDownloadBytes = mb * 1024 * 1024;
+        const autoEl = root.querySelector('.ml-store-auto-pull');
+        cfg.autoPullUpdates = autoEl ? !!autoEl.checked : prevAutoPull;
         saveConfig(cfg);
         el.value = String(mb);
+        // 由关到开：立即在后台补拉一次目录，无需等下次进游戏
+        if (!prevAutoPull && cfg.autoPullUpdates) {
+            const enabled = cfg.sources.filter(function (s) { return s.enabled; });
+            if (enabled.length) {
+                refreshAllCatalogs().catch(function () { /* ignore */ });
+            }
+        }
         return true;
     }
 
-    function buildSourcesHtml() {
+    function buildBasicSettingsHtml() {
         const cfg = getConfig();
         const maxMb = Math.round(cfg.maxDownloadBytes / (1024 * 1024));
+        const autoPull = cfg.autoPullUpdates !== false;
         let html = '<div class="ml-store-sources">';
         html += '<div class="ml-store-settings-block">';
         html += '<div class="ml-store-settings-title">' + escHtml(storeT('settingsTitle')) + '</div>';
@@ -2552,8 +2597,36 @@
         html += '<input type="number" class="ml-store-max-mb" min="1" max="2048" step="1" value="' + maxMb + '">';
         html += '</label>';
         html += '<div class="ml-store-settings-hint">' + escHtml(storeT('settingsMaxMbHint')) + '</div>';
-        html += '<button type="button" class="ml-btn ml-btn-secondary ml-store-save-max-btn">' + escHtml(storeT('btnSaveMax')) + '</button>';
         html += '</div>';
+        html += '<div class="ml-store-settings-block">';
+        html += '<div class="ml-store-settings-title">' + escHtml(storeT('settingsUpdateTitle')) + '</div>';
+        html += '<label class="ml-store-check-label">';
+        html += '<input type="checkbox" class="ml-store-auto-pull"' + (autoPull ? ' checked' : '') + '>';
+        html += '<span>' + escHtml(storeT('settingsAutoPullLabel')) + '</span>';
+        html += '</label>';
+        html += '<div class="ml-store-settings-hint">' + escHtml(storeT('settingsAutoPullHint')) + '</div>';
+        html += '</div>';
+        html += '<div class="ml-store-settings-actions">';
+        html += '<button type="button" class="ml-btn ml-btn-primary ml-store-save-settings-btn">' + escHtml(storeT('btnSaveSettings')) + '</button>';
+        html += '</div>';
+        html += '</div>';
+        return html;
+    }
+
+    function buildSourcesSettingsHtml() {
+        const cfg = getConfig();
+        let html = '<div class="ml-store-sources">';
+        html += '<div class="ml-store-settings-block">';
+        html += '<div class="ml-store-settings-title">' + escHtml(storeT('addSourceTitle')) + '</div>';
+        html += '<div class="ml-store-form-hint">' + escHtml(storeT('formSecurityHint')) + '</div>';
+        html += '<div class="ml-store-form ml-store-add-form">';
+        html += '<label>' + escHtml(storeT('formDisplayName')) + '<input type="text" class="ml-store-add-name" placeholder="' + escHtml(storeT('formDisplayNamePh')) + '"></label>';
+        html += '<label>' + escHtml(storeT('formCatalogUrl')) + '<input type="text" class="ml-store-add-url" placeholder="' + escHtml(storeT('formCatalogUrlPh')) + '"></label>';
+        html += '<div class="ml-store-form-actions">';
+        html += '<button type="button" class="ml-btn ml-btn-primary ml-store-add-btn">' + escHtml(storeT('btnAddSource')) + '</button>';
+        html += '</div></div></div>';
+        html += '<div class="ml-store-settings-block">';
+        html += '<div class="ml-store-settings-title">' + escHtml(storeT('sourcesListTitle')) + '</div>';
         if (!cfg.sources.length) {
             html += '<div class="ml-store-empty" style="padding:calc(12 * var(--ml-u, 1px)) 0;">' + escHtml(storeT('emptyNoSubscriptions')) + '</div>';
         }
@@ -2568,22 +2641,42 @@
             html += '<button type="button" class="ml-btn ml-btn-danger ml-store-src-del">' + escHtml(storeT('btnDelete')) + '</button>';
             html += '</div>';
         }
-        html += '<div class="ml-store-form">';
-        html += '<div class="ml-store-form-hint">' + escHtml(storeT('formSecurityHint')) + '</div>';
-        html += '<label>' + escHtml(storeT('formDisplayName')) + '<input type="text" class="ml-store-add-name" placeholder="' + escHtml(storeT('formDisplayNamePh')) + '"></label>';
-        html += '<label>' + escHtml(storeT('formCatalogUrl')) + '<input type="text" class="ml-store-add-url" placeholder="' + escHtml(storeT('formCatalogUrlPh')) + '"></label>';
-        html += '<div class="ml-store-form-actions">';
-        html += '<button type="button" class="ml-btn ml-btn-primary ml-store-add-btn">' + escHtml(storeT('btnAddSource')) + '</button>';
-        html += '</div></div></div>';
+        html += '</div>';
+        html += '</div>';
         return html;
     }
 
-    function bindSourcesEvents(root) {
-        const saveMaxBtn = root.querySelector('.ml-store-save-max-btn');
-        if (saveMaxBtn) {
-            saveMaxBtn.addEventListener('click', function () {
-                if (applyMaxDownloadMbInput(root)) {
-                    alertStore(storeT('alertMaxMbSaved'));
+    function buildSettingsHtml() {
+        let html = '<div class="ml-store-settings-layout">';
+        html += '<div class="ml-store-settings-nav">';
+        html += '<button type="button" class="ml-store-settings-nav-btn' + (_settingsTab === 'basic' ? ' is-active' : '') +
+            '" data-settings-tab="basic">' + escHtml(storeT('settingsTabBasic')) + '</button>';
+        html += '<button type="button" class="ml-store-settings-nav-btn' + (_settingsTab === 'sources' ? ' is-active' : '') +
+            '" data-settings-tab="sources">' + escHtml(storeT('settingsTabSources')) + '</button>';
+        html += '</div>';
+        html += '<div class="ml-store-settings-content ml-store-sources-scroll ml-list-scroll">';
+        html += _settingsTab === 'sources' ? buildSourcesSettingsHtml() : buildBasicSettingsHtml();
+        html += '</div>';
+        html += '</div>';
+        return html;
+    }
+
+    function bindSettingsEvents(root) {
+        const navBtns = root.querySelectorAll('.ml-store-settings-nav-btn');
+        for (let n = 0; n < navBtns.length; n++) {
+            navBtns[n].addEventListener('click', function (e) {
+                const tab = e.currentTarget.getAttribute('data-settings-tab') || 'basic';
+                if (_settingsTab === tab) return;
+                _settingsTab = tab;
+                _listScrollTop = 0;
+                renderPanel(_panelRoot);
+            });
+        }
+        const saveBtn = root.querySelector('.ml-store-save-settings-btn');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', function () {
+                if (applyBasicSettings(root)) {
+                    alertStore(storeT('alertSettingsSaved'));
                 }
             });
         }
@@ -2592,8 +2685,8 @@
             maxMbEl.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    if (applyMaxDownloadMbInput(root)) {
-                        alertStore(storeT('alertMaxMbSaved'));
+                    if (applyBasicSettings(root)) {
+                        alertStore(storeT('alertSettingsSaved'));
                     }
                 }
             });
@@ -2653,8 +2746,7 @@
                     enabled: true
                 });
                 saveConfig(cfg);
-                _viewMode = 'list';
-                _activeTab = 'all';
+                _settingsTab = 'sources';
                 renderPanel(_panelRoot);
                 doRefresh();
             });
@@ -2708,10 +2800,9 @@
                 '<button type="button" class="ml-btn ml-btn-primary ml-store-back-btn">' + escHtml(storeT('btnBack')) + '</button>' +
                 '<span style="color:var(--ml-text-secondary,#9a9ab0);font-size:calc(12 * var(--ml-u, 1px));">' + escHtml(storeT('btnSubscribeManage')) + '</span>' +
                 '</div>' +
-                '<div class="ml-store-sources-scroll ml-list-scroll">' +
-                buildSourcesHtml() +
-                '</div></div>';
-            bindSourcesEvents(container);
+                buildSettingsHtml() +
+                '</div>';
+            bindSettingsEvents(container);
             const back = container.querySelector('.ml-store-toolbar .ml-store-back-btn');
             if (back) {
                 back.addEventListener('click', function () {
@@ -2747,6 +2838,7 @@
         if (srcBtn) {
             srcBtn.addEventListener('click', function () {
                 _viewMode = 'sources';
+                _settingsTab = 'basic';
                 renderPanel(container);
             });
         }
@@ -2839,7 +2931,7 @@
         console.info('[modStore] Mod store entry registered');
         const cfg = getConfig();
         const enabled = cfg.sources.filter(function (s) { return s.enabled; });
-        if (enabled.length) {
+        if (enabled.length && cfg.autoPullUpdates !== false) {
             refreshAllCatalogs().catch(function () { /* 后台预拉 catalog，供齿轮角标统计 */ });
         }
     }
